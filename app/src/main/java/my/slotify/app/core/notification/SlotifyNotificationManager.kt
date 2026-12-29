@@ -15,6 +15,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import my.slotify.app.MainActivity
+import my.slotify.app.core.designsystem.theme.EnSystemStrings
 import my.slotify.app.core.designsystem.theme.SystemStrings
 import java.util.Calendar
 
@@ -28,6 +29,7 @@ object SlotifyNotificationManager {
     const val NOTIFICATION_ID_ATTIRE = 1002
     const val NOTIFICATION_ID_TRANSIT = 1003
     const val NOTIFICATION_ID_FINANCE = 1004
+    private const val NOTIFICATION_ID_GEOFENCE = 3000
 
     /** Creates or renames the channels; call again with the new table when the language changes. */
     fun createNotificationChannels(context: Context, s: SystemStrings) {
@@ -62,7 +64,7 @@ object SlotifyNotificationManager {
         notificationManager.createNotificationChannels(
             listOf(attireChannel, transitChannel, financeChannel)
         )
-    
+
     }
 
     /**
@@ -71,7 +73,10 @@ object SlotifyNotificationManager {
      */
     private fun notifySafely(context: Context, id: Int, notification: Notification) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
         ) return
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return
@@ -90,63 +95,37 @@ object SlotifyNotificationManager {
         return PendingIntent.getActivity(context, 0, intent, flags)
     }
 
+    // Keep named arguments for existing callers, but never forward their payloads to Android.
+    @Suppress("UNUSED_PARAMETER")
     fun showTestNotification(context: Context, s: SystemStrings, title: String, message: String) {
-        createNotificationChannels(context, s)
-
-        val pendingIntent = getLaunchPendingIntent(context)
-
-        val builder = NotificationCompat.Builder(context, CHANNEL_FINANCE)
-            .setSmallIcon(my.slotify.app.R.drawable.kinora_symbol)
-            .setContentTitle(title)
-            .setContentText(message)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(message))
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setContentIntent(pendingIntent)
-            .setAutoCancel(true)
-
-        notifySafely(context, NOTIFICATION_ID_TEST, builder.build())
+        postReminder(
+            context, s, CHANNEL_FINANCE, NOTIFICATION_ID_TEST, s.channelFinanceName,
+            if (s === EnSystemStrings) "Open Kinora to review school fees."
+            else "Buka Kinora untuk menyemak yuran sekolah."
+        )
     }
 
-    fun showAttireReminder(context: Context, s: SystemStrings, childName: String, attire: String, books: String) {
-        createNotificationChannels(context, s)
-
-        val pendingIntent = getLaunchPendingIntent(context)
-        val title = s.attireNotificationTitle(childName)
-        val body = s.attireNotificationBody(attire, books)
-
-        val builder = NotificationCompat.Builder(context, CHANNEL_ATTIRE)
-            .setSmallIcon(my.slotify.app.R.drawable.kinora_symbol)
-            .setContentTitle(title)
-            .setContentText(s.attireNotificationShort(attire))
-            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setContentIntent(pendingIntent)
-            .setAutoCancel(true)
-
-        notifySafely(context, NOTIFICATION_ID_ATTIRE, builder.build())
+    @Suppress("UNUSED_PARAMETER")
+    fun showAttireReminder(
+        context: Context, s: SystemStrings, childName: String = "", attire: String = "", books: String = ""
+    ) {
+        postReminder(
+            context, s, CHANNEL_ATTIRE, NOTIFICATION_ID_ATTIRE, s.channelAttireName,
+            if (s === EnSystemStrings) "Check tomorrow’s uniform and school books in Kinora."
+            else "Semak pakaian seragam dan buku sekolah untuk esok dalam Kinora."
+        )
     }
 
-    fun showTransitAlert(context: Context, s: SystemStrings, childName: String, transitMsg: String) {
-        createNotificationChannels(context, s)
-
-        val pendingIntent = getLaunchPendingIntent(context)
-        val title = s.transitNotificationTitle(childName)
-
-        val builder = NotificationCompat.Builder(context, CHANNEL_TRANSIT)
-            .setSmallIcon(my.slotify.app.R.drawable.kinora_symbol)
-            .setContentTitle(title)
-            .setContentText(transitMsg)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(transitMsg))
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setContentIntent(pendingIntent)
-            .setAutoCancel(true)
-
-        notifySafely(context, NOTIFICATION_ID_TRANSIT, builder.build())
+    @Suppress("UNUSED_PARAMETER")
+    fun showTransitAlert(context: Context, s: SystemStrings, childName: String = "", transitMsg: String = "") {
+        postReminder(
+            context, s, CHANNEL_TRANSIT, NOTIFICATION_ID_TRANSIT, s.channelTransitName,
+            if (s === EnSystemStrings) "Open Kinora to check transport arrangements and the transit bag."
+            else "Buka Kinora untuk menyemak pengangkutan dan beg transit."
+        )
     }
 
-    /**
-     * Dispatches a high-priority heads-up chime notification when entering or nearing a geofence zone
-     */
+    @Suppress("UNUSED_PARAMETER")
     fun showGeofenceProximityAlert(
         context: Context,
         s: SystemStrings,
@@ -154,33 +133,28 @@ object SlotifyNotificationManager {
         distanceMeters: Double,
         eventType: String
     ) {
+        postReminder(
+            context, s, CHANNEL_TRANSIT, NOTIFICATION_ID_GEOFENCE, s.channelTransitName,
+            if (s === EnSystemStrings) "Open Kinora to check the latest travel update."
+            else "Buka Kinora untuk menyemak maklumat perjalanan terkini."
+        )
+    }
+
+    private fun postReminder(
+        context: Context, s: SystemStrings, channel: String, id: Int, title: String, body: String
+    ) {
         createNotificationChannels(context, s)
-
-        val pendingIntent = getLaunchPendingIntent(context)
-        val title = when (eventType) {
-            "ENTERED" -> s.geofenceEnteredTitle(locationName)
-            "APPROACHING" -> s.geofenceApproachingTitle(locationName)
-            else -> s.geofenceUpdateTitle(locationName)
-        }
-
-        val message = when (eventType) {
-            "ENTERED" -> s.geofenceEnteredBody(locationName, distanceMeters.toInt())
-            "APPROACHING" -> s.geofenceApproachingBody(locationName, distanceMeters.toInt())
-            else -> s.geofenceUpdateBody(locationName)
-        }
-
-        val notificationId = 3000 + (locationName.hashCode() and 0x7FFF) % 1000
-
-        val builder = NotificationCompat.Builder(context, CHANNEL_TRANSIT)
+        val notification = NotificationCompat.Builder(context, channel)
             .setSmallIcon(my.slotify.app.R.drawable.kinora_symbol)
             .setContentTitle(title)
-            .setContentText(message)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setContentIntent(pendingIntent)
+            .setContentIntent(getLaunchPendingIntent(context))
             .setAutoCancel(true)
-
-        notifySafely(context, notificationId, builder.build())
+            .build()
+        notifySafely(context, id, notification)
     }
 
     fun scheduleDailyReminders(context: Context) {

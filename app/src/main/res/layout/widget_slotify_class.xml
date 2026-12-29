@@ -33,6 +33,7 @@
 
             <TextView
                 android:id="@+id/widget_child_name"
+                android:visibility="gone"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/app_name"
@@ -44,6 +45,7 @@
         <!-- Child Switcher Button -->
         <TextView
             android:id="@+id/widget_switch_child_btn"
+            android:visibility="gone"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="6dp"
@@ -59,6 +61,7 @@
 
         <TextView
             android:id="@+id/widget_live_badge"
+            android:visibility="gone"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_widget_live"
@@ -73,6 +76,7 @@
     <!-- Live Proximity Zone Row (Deep Link to Logistics Map) -->
     <LinearLayout
         android:id="@+id/widget_zone_container"
+        android:visibility="gone"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
@@ -180,7 +184,6 @@
             android:id="@+id/widget_open_action"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/widget_open_timetable"
             android:textColor="@color/kinora_evergreen"
             android:textSize="14sp"
             android:textStyle="bold" />

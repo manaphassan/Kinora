@@ -11,10 +11,25 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import my.slotify.app.SlotifyApplication
+import my.slotify.app.core.access.PinAccess
 import my.slotify.app.core.data.SchoolworkRepository
 import my.slotify.app.core.data.StudentRepository
 import my.slotify.app.core.database.PbdAssessmentEntity
 import my.slotify.app.core.database.StudentEntity
+
+internal fun isProfileParent(session: String?) =
+    session == PinAccess.PRIMARY || session == PinAccess.SECONDARY
+
+internal fun newChild(name: String): StudentEntity? {
+    val trimmed = name.trim().ifEmpty { return null }
+    return StudentEntity(
+        fullName = trimmed, nickname = trimmed, avatarEmoji = "🧒",
+        currentLevel = "", primarySchoolName = "", secondarySchoolName = null,
+        sessionType = "", academicYearShift = "", vanDriverName = null, vanDriverPhone = null,
+        starCoinsBalance = 0, dailyCanteenBudgetSen = 0L
+    )
+}
 
 data class ProfileUiState(
     val student: StudentEntity? = null,
@@ -41,13 +56,24 @@ class ProfileViewModel(
         .flatMapLatest { student -> schoolwork.assessments(student?.id).map { ProfileUiState(student, it) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProfileUiState())
 
-    fun saveProfile(updated: StudentEntity) {
-        viewModelScope.launch { students.update(updated) }
+    suspend fun addChild(app: SlotifyApplication, name: String): StudentEntity? {
+        val child = newChild(name) ?: return null
+        val dao = app.container.dao
+        if (!isProfileParent(PinAccess.get(app).session.value)) return null
+        dao.upsertStudent(child)
+        return child
+    }
+
+    fun saveProfile(app: SlotifyApplication, updated: StudentEntity) {
+        viewModelScope.launch {
+            if (isProfileParent(PinAccess.get(app).session.value)) students.update(updated)
+        }
     }
 
     /** One award per subject per assessment period, however often it is re-recorded. */
-    fun recordAssessment(assessment: PbdAssessmentEntity) {
+    fun recordAssessment(app: SlotifyApplication, assessment: PbdAssessmentEntity) {
         viewModelScope.launch {
+            if (!isProfileParent(PinAccess.get(app).session.value)) return@launch
             val stars = schoolwork.recordAssessment(assessment)
             _message.value = PbdRecordResult(assessment.tahapPenguasaan, assessment.subjectName, stars)
         }

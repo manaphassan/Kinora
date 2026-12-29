@@ -1,7 +1,16 @@
 package my.slotify.app
 
 import android.Manifest
+import android.view.WindowManager
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.TextButton
+import my.slotify.app.core.access.PinAccess
+import my.slotify.app.core.access.FamilyLogin
+import my.slotify.app.core.access.FamilyAvatar
 import my.slotify.app.core.designsystem.component.KinoraLogo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import my.slotify.app.feature.child.ChildHome
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -135,6 +144,20 @@ fun Screen.localizedTitle(): String = when (this) {
 
 class MainActivity : ComponentActivity() {
 
+    private val access by lazy { PinAccess.get(this) }
+    private var lockGeneration by mutableStateOf(0)
+
+    private fun lock() {
+        access.lock()
+        pendingScreenRoute.value = null
+        lockGeneration++
+    }
+
+    override fun onStop() {
+        lock()
+        super.onStop()
+    }
+
     /** Deep-link target from the widget / notifications (EXTRA_SCREEN), consumed by the NavHost. */
     private val pendingScreenRoute = mutableStateOf<Screen?>(null)
 
@@ -153,6 +176,7 @@ class MainActivity : ComponentActivity() {
         setTheme(R.style.Theme_Slotify)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
 
         // Only schedule alarms if notification permission is already granted; the runtime
         // request is issued inside setContent. Channels are (re)created per language below.
@@ -217,6 +241,24 @@ class MainActivity : ComponentActivity() {
 
             CompositionLocalProvider(LocalAppLanguage provides ui.language) {
                 SlotifyTheme(themeMode = ui.themeMode) {
+                    val session by access.session.collectAsState()
+                    var managing by remember { mutableStateOf(false) }
+                    val parent = session == PinAccess.PRIMARY || session == PinAccess.SECONDARY
+                    if (!parent) {
+                        LaunchedEffect(session) { managing = false }
+                        if (session?.startsWith("child:") == true) {
+                            ChildHome(session!!.removePrefix("child:"), ::lock)
+                        } else {
+                            androidx.compose.runtime.key(lockGeneration) {
+                                FamilyLogin(access, ui.students, managing = false)
+                            }
+                        }
+                        return@SlotifyTheme
+                    }
+                    if (managing) {
+                        FamilyLogin(access, ui.students, managing = true) { managing = false }
+                        return@SlotifyTheme
+                    }
                     val coroutineScope = rememberCoroutineScope()
                     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
                     val navController = rememberNavController()
@@ -263,6 +305,7 @@ class MainActivity : ComponentActivity() {
                                 selectedStudent = ui.selectedStudent,
                                 appThemeMode = ui.themeMode,
                                 appLanguage = ui.language,
+                                onManagePins = { managing = true },
                                 onSelectTheme = mainViewModel::setTheme,
                                 onSelectLanguage = mainViewModel::setLanguage,
                                 onSelectStudent = mainViewModel::selectStudent
@@ -275,6 +318,7 @@ class MainActivity : ComponentActivity() {
                                     currentScreen = currentScreen,
                                     selectedStudent = ui.selectedStudent,
                                     onOpenDrawer = { coroutineScope.launch { drawerState.open() } },
+                                    onLock = ::lock,
                                     onOpenProfile = { navigateTo(Screen.PROFILES) },
                                     onOpenRewards = { navigateTo(Screen.REWARDS) }
                                 )
@@ -340,6 +384,7 @@ fun SlotifyTopBar(
     selectedStudent: StudentEntity?,
     onOpenDrawer: () -> Unit,
     onOpenProfile: () -> Unit,
+    onLock: () -> Unit,
     onOpenRewards: () -> Unit
 ) {
     Surface(color = SlotifyColors.CanvasBase, modifier = Modifier.fillMaxWidth()) {
@@ -355,9 +400,9 @@ fun SlotifyTopBar(
             }
             Column(modifier = Modifier.weight(1f)) {
                 KinoraLogo(112.dp)
-                Text(
-                    text = selectedStudent?.let { "${it.avatarEmoji} ${it.nickname} • ${it.currentLevel}" }
-                        ?: strings.appTagline,
+                if (selectedStudent != null) Text(
+                    text = listOf(selectedStudent.nickname, selectedStudent.currentLevel).filter { it.isNotBlank() }
+                        .joinToString(" · "),
                     style = MaterialTheme.typography.labelMedium,
                     color = SlotifyColors.TextSecondary,
                     maxLines = 1,
@@ -383,6 +428,9 @@ fun SlotifyTopBar(
                     style = MaterialTheme.typography.labelLarge,
                     color = SlotifyColors.TextPrimary
                 )
+            }
+            IconButton(onClick = onLock) {
+                Icon(Icons.Default.Lock, if (LocalAppLanguage.current == AppLanguage.EN) "Lock" else "Kunci")
             }
             IconButton(onClick = onOpenProfile) {
                 Icon(
@@ -435,6 +483,7 @@ fun SlotifyDrawerSheet(
     selectedStudent: StudentEntity?,
     appThemeMode: AppThemeMode,
     appLanguage: AppLanguage,
+    onManagePins: () -> Unit,
     onSelectTheme: (AppThemeMode) -> Unit,
     onSelectLanguage: (AppLanguage) -> Unit,
     onSelectStudent: (StudentEntity) -> Unit
@@ -471,6 +520,10 @@ fun SlotifyDrawerSheet(
                     }
                 }
 
+                TextButton(onClick = onManagePins) {
+                    Text(if (appLanguage == AppLanguage.EN) "Manage family PINs" else "Urus PIN keluarga")
+                }
+
                 // Child Quick Switcher in Drawer
                 Text(
                     text = strings.activeChild,
@@ -491,16 +544,17 @@ fun SlotifyDrawerSheet(
                                 .background(
                                     if (isSelected) SlotifyColors.KpmSkyBlue else SlotifyColors.SurfaceCard
                                 )
+                                .semantics { selected = isSelected }
                                 .clickable { onSelectStudent(s) }
                                 .padding(vertical = 6.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(s.avatarEmoji, fontSize = 14.sp)
+                                FamilyAvatar("child:${s.id}", Modifier.size(36.dp))
                                 Spacer(Modifier.height(2.dp))
                                 Text(
-                                    text = s.nickname,
-                                    fontSize = 10.sp,
+                                    text = if (isSelected) "✓ ${s.nickname}" else s.nickname,
+                                    style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = if (isSelected) MaterialTheme.colorScheme.onPrimary else SlotifyColors.TextPrimary
                                 )

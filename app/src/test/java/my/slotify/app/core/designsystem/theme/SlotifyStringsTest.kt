@@ -17,6 +17,13 @@ class SlotifyStringsTest {
         }
     }
 
+    @Test
+    fun familyPreparationNamesTheActualSchoolDay() {
+        assertEquals("Beg untuk Isnin", BmDashboardStrings.bagFor("Isnin"))
+        assertEquals("School bag for Monday", EnDashboardStrings.bagFor("Monday"))
+        assertTrue(BmDashboardStrings.attireFor("Ahad").contains("Ahad"))
+        assertTrue(EnDashboardStrings.attireFor("Sunday").contains("Sunday"))
+    }
 
     /** All String fields, recursing into the per-feature groups (e.g. `logisticsUi.mapLoading`). */
     private fun textFields(table: Any, prefix: String = ""): Map<String, String> =

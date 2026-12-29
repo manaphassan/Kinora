@@ -2,6 +2,16 @@ package my.slotify.app.core.designsystem.theme
 
 /** Today dashboard and school-bag dialog copy. Accessed as `strings.dashboardUi`. */
 data class DashboardStrings(
+    val family: String,
+    val noChildren: String,
+    val upNext: String,
+    val sessionStart: String,
+    val dismissal: String,
+    val checkSchedule: String,
+    val sessionsDone: String,
+    val weekend: String,
+    val bagFor: (String) -> String,
+    val attireFor: (String) -> String,
     // Section headers (collapsible groups on the Today screen)
     val groupNow: String,
     val groupPrep: String,
@@ -117,6 +127,16 @@ data class DashboardStrings(
 )
 
 val BmDashboardStrings = DashboardStrings(
+    family = "Semua anak",
+    noChildren = "Tambah profil anak untuk melihat jadual keluarga.",
+    upNext = "Seterusnya dalam jadual",
+    sessionStart = "Mula sekolah",
+    dismissal = "Waktu balik",
+    checkSchedule = "Semak jadual",
+    sessionsDone = "Sesi hari ini selesai",
+    weekend = "Hujung minggu",
+    bagFor = { "Beg untuk $it" },
+    attireFor = { "Panduan pakaian · $it" },
     groupNow = "Sekarang",
     groupPrep = "Persediaan",
     groupAcademic = "Akademik",
@@ -231,6 +251,16 @@ val BmDashboardStrings = DashboardStrings(
 )
 
 val EnDashboardStrings = DashboardStrings(
+    family = "All children",
+    noChildren = "Add a child profile to see your family schedule.",
+    upNext = "Next on the timetable",
+    sessionStart = "School starts",
+    dismissal = "Dismissal",
+    checkSchedule = "Check timetable",
+    sessionsDone = "Today's sessions are over",
+    weekend = "Weekend",
+    bagFor = { "School bag for $it" },
+    attireFor = { "Uniform guide · $it" },
     groupNow = "Now",
     groupPrep = "Preparation",
     groupAcademic = "Academics",

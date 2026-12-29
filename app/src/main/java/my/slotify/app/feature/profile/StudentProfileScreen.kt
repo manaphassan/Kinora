@@ -17,6 +17,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.CancellationException
+import my.slotify.app.SlotifyApplication
+import my.slotify.app.core.access.PinAccess
+import my.slotify.app.core.designsystem.theme.AppLanguage
+import my.slotify.app.core.designsystem.theme.LocalAppLanguage
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -64,6 +70,18 @@ fun StudentProfileScreen(
     onSelectStudent: (StudentEntity) -> Unit,
     viewModel: ProfileViewModel = viewModel(factory = SlotifyViewModelFactory)
 ) {
+    val app = LocalContext.current.applicationContext as SlotifyApplication
+    val access = remember(app) { PinAccess.get(app) }
+    val session by access.session.collectAsStateWithLifecycle()
+    if (!isProfileParent(session)) return
+
+    fun selectChild(student: StudentEntity) {
+        if (isProfileParent(access.session.value)) onSelectStudent(student)
+    }
+
+    val english = LocalAppLanguage.current == AppLanguage.EN
+    val addLabel = if (english) "Add child" else "Tambah anak"
+    var showAddChild by remember { mutableStateOf(false) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val vmMessage by viewModel.message.collectAsStateWithLifecycle()
     val selectedStudent = state.student
@@ -103,8 +121,12 @@ fun StudentProfileScreen(
     ) {
         item { SlotifyScreenTitle(title = strings.profile, subtitle = strings.profileSubtitle) }
 
-        // Child switcher and edit button
         item {
+            Button(onClick = { showAddChild = true }) { Text(addLabel) }
+        }
+
+        // Child switcher and edit button
+        if (students.isNotEmpty()) item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(modifier = Modifier.weight(1f)) {
                     LazyRow(
@@ -115,7 +137,7 @@ fun StudentProfileScreen(
                             val isSelected = student.id == selectedStudent?.id
                             Box(
                                 modifier = Modifier
-                                    .neumorphicClickable(cornerRadius = SlotifyShapes.LargeDp) { onSelectStudent(student) }
+                                    .neumorphicClickable(cornerRadius = SlotifyShapes.LargeDp) { selectChild(student) }
                                     .background(
                                         if (isSelected) SlotifyColors.KpmSkyBlue.copy(alpha = 0.15f) else SlotifyColors.SurfaceCard,
                                         SlotifyShapes.Large
@@ -136,7 +158,7 @@ fun StudentProfileScreen(
                         }
                     }
                 }
-                IconButton(onClick = { showEditDialog = true }) {
+                IconButton(enabled = selectedStudent != null, onClick = { showEditDialog = true }) {
                     Icon(
                         imageVector = Icons.Default.Edit,
                         contentDescription = strings.editProfileTitle,
@@ -492,7 +514,10 @@ fun StudentProfileScreen(
                                                             fontSize = 10.sp,
                                                             fontWeight = FontWeight.Bold,
                                                             color = tpColor,
-                                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                                            modifier = Modifier.padding(
+                                                                horizontal = 6.dp,
+                                                                vertical = 2.dp
+                                                            )
                                                         )
                                                     }
                                                 }
@@ -634,13 +659,63 @@ fun StudentProfileScreen(
         }
     }
 
+    if (showAddChild) {
+        var name by remember { mutableStateOf("") }
+        var saving by remember { mutableStateOf(false) }
+        var failed by remember { mutableStateOf(false) }
+        AlertDialog(
+            onDismissRequest = { if (!saving) showAddChild = false },
+            title = { Text(addLabel) },
+            text = {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it; failed = false },
+                    label = { Text(str.fullNameLabel) },
+                    singleLine = true,
+                    enabled = !saving,
+                    isError = failed,
+                    supportingText = if (failed) {
+                        { Text(if (english) "Could not save. Try again." else "Gagal menyimpan. Cuba lagi.") }
+                    } else null
+                )
+            },
+            dismissButton = {
+                TextButton(enabled = !saving, onClick = { showAddChild = false }) { Text(str.cancelButton) }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !saving && name.isNotBlank(),
+                    onClick = {
+                        if (saving) return@TextButton
+                        saving = true
+                        coroutineScope.launch {
+                            val child = try {
+                                viewModel.addChild(app, name)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: Exception) {
+                                null
+                            }
+                            saving = false
+                            failed = child == null
+                            if (child != null) {
+                                showAddChild = false
+                                selectChild(child)
+                            }
+                        }
+                    }
+                ) { Text(str.saveButton) }
+            }
+        )
+    }
+
     // Edit Profile Dialog
     if (showEditDialog && selectedStudent != null) {
         EditStudentProfileDialog(
             student = selectedStudent,
             onDismiss = { showEditDialog = false },
             onConfirm = { updated ->
-                viewModel.saveProfile(updated)
+                viewModel.saveProfile(app, updated)
                 showEditDialog = false
             }
         )
@@ -652,7 +727,7 @@ fun StudentProfileScreen(
             onDismiss = { showAddPbdDialog = false },
             onSave = { assessment ->
                 showAddPbdDialog = false
-                viewModel.recordAssessment(assessment)
+                viewModel.recordAssessment(app, assessment)
             }
         )
     }
@@ -970,7 +1045,7 @@ fun AddPbdAssessmentDialog(
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = SlotifyColors.KpmSkyBlue)
                     ) {
-                        Text(ps.saveTpButton, color = Color.White, fontWeight = FontWeight.Bold)
+                        Text(ps.saveTpButton, fontWeight = FontWeight.Bold)
                     }
                 }
             }
