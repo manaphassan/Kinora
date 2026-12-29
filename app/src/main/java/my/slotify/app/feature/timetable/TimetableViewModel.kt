@@ -8,7 +8,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flowOf
+import my.slotify.app.core.time.TimeOfDay
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import my.slotify.app.core.data.StudentRepository
@@ -35,21 +36,22 @@ class TimetableViewModel(
 
     val uiState: StateFlow<TimetableUiState> = students.selectedStudent
         .flatMapLatest { student ->
-            combine(students.sessions(student?.id), sessionIndexByStudent) { sessions, indices ->
-                val sorted = sessions.sortedBy { it.startTime }
-                val index = (indices[student?.id] ?: 0).coerceIn(0, (sorted.size - 1).coerceAtLeast(0))
-                Triple(student, sorted, index)
-            }
-        }
-        .flatMapLatest { (student, sessions, index) ->
-            val active = sessions.getOrNull(index)
-            students.slotsForSession(active?.id).map { slots ->
-                TimetableUiState(student, sessions, index, active, slots)
+            students.sessions(student?.id).flatMapLatest { sessions ->
+                val sorted = sessions.filter { it.studentId == student?.id }
+                    .sortedBy { TimeOfDay.toMinutes(it.startTime) ?: Int.MAX_VALUE }
+                val week = if (sorted.isEmpty()) flowOf(emptyList<TimetableSlotEntity>()) else
+                    combine(sorted.map { students.slotsForSession(it.id) }) { lists ->
+                        lists.flatMap { it }.sortedBy { TimeOfDay.toMinutes(it.startTime) ?: Int.MAX_VALUE }
+                    }
+                combine(week, sessionIndexByStudent) { slots, indices ->
+                    val index = (indices[student?.id] ?: 0).coerceIn(0, sorted.lastIndex.coerceAtLeast(0))
+                    TimetableUiState(student, sorted, index, sorted.getOrNull(index), slots)
+                }
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TimetableUiState())
 
-    /** Cycles to the student's next session (e.g. SRA pagi ⇄ SK petang). */
+    /** Weekly view only; day and preparation always include every session. */
     fun nextSession() {
         val state = uiState.value
         val student = state.student ?: return

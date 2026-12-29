@@ -17,6 +17,13 @@ data class TimetableStrings(
     val studentFallback: String,
     val sessionBadgeMorning: (String) -> String,
     val sessionBadgeAfternoon: (String) -> String,
+    val fullDay: String,
+    val gap: String,
+    val overlap: String,
+    val checkTimes: String,
+    val noSessions: String,
+    val sessionHours: String,
+    val today: String,
     val addSlotDesc: String,
 
     // Realtime tracker
@@ -39,7 +46,10 @@ data class TimetableStrings(
     // Tomorrow view
     val bookTypeTextbook: String,
     val bookTypeWorkbook: String,
-    val allBooksChecked: String,
+    val preparation: String,
+    val booksFor: (String) -> String,
+    val noBooks: String,
+    val noLessons: String,
 
     // Add slot dialog
     val addSlotTitle: String,
@@ -86,19 +96,26 @@ val BmTimetableStrings = TimetableStrings(
 
     // Header & session badge
     studentFallback = "Murid",
-    sessionBadgeMorning = { school -> "🌅 $school Pagi" },
-    sessionBadgeAfternoon = { school -> "🌆 $school Petang" },
-    addSlotDesc = "Tambah Slot",
+    sessionBadgeMorning = { school -> "$school · Pagi" },
+    sessionBadgeAfternoon = { school -> "$school · Petang" },
+    fullDay = "Sepenuh hari",
+    gap = "Jeda antara sesi",
+    overlap = "Sesi bertindih",
+    checkTimes = "Semak waktu kelas",
+    noSessions = "Belum ada sesi sekolah.",
+    sessionHours = "Waktu sesi sekolah",
+    today = "Hari ini",
+    addSlotDesc = "Tambah kelas",
 
     // Realtime tracker
     clockLiveTag = "kini",
     clockPreviewTag = "pratonton",
     simLiveChip = "Kini",
     noClassOrBreak = "Tiada Kelas / Rehat",
-    sessionFinished = "Sesi Selesai",
+    sessionFinished = "Tiada kelas seterusnya",
 
     // Day view & slot card
-    emptyDaySlots = "Tiada slot untuk hari ini.\nTekan + untuk tambah waktu belajar.",
+    emptyDaySlots = "Belum ada kelas untuk hari ini.",
     breakFallbackLabel = "Kantin / Rehat",
     subjectTeacherFallback = "Guru Subjek",
     slotOptionsDesc = "Opsyen",
@@ -110,7 +127,10 @@ val BmTimetableStrings = TimetableStrings(
     // Tomorrow view
     bookTypeTextbook = "Buku Teks",
     bookTypeWorkbook = "Buku Aktiviti",
-    allBooksChecked = "✅ Semua buku sudah disemak untuk esok!",
+    preparation = "Persediaan",
+    booksFor = { "Buku untuk $it" },
+    noBooks = "Tiada buku disenaraikan untuk kelas ini.",
+    noLessons = "Jadual subjek belum tersedia.",
 
     // Add slot dialog
     addSlotTitle = "➕ Tambah Waktu Belajar",
@@ -157,19 +177,26 @@ val EnTimetableStrings = TimetableStrings(
 
     // Header & session badge
     studentFallback = "Student",
-    sessionBadgeMorning = { school -> "🌅 $school Morning" },
-    sessionBadgeAfternoon = { school -> "🌆 $school Afternoon" },
-    addSlotDesc = "Add Slot",
+    sessionBadgeMorning = { school -> "$school · Morning" },
+    sessionBadgeAfternoon = { school -> "$school · Afternoon" },
+    fullDay = "Full day",
+    gap = "Gap between sessions",
+    overlap = "Sessions overlap",
+    checkTimes = "Check lesson times",
+    noSessions = "No school sessions yet.",
+    sessionHours = "School session hours",
+    today = "Today",
+    addSlotDesc = "Add class",
 
     // Realtime tracker
     clockLiveTag = "live",
     clockPreviewTag = "preview",
     simLiveChip = "Now",
     noClassOrBreak = "No Class / Break",
-    sessionFinished = "Session Over",
+    sessionFinished = "No later classes",
 
     // Day view & slot card
-    emptyDaySlots = "No slots for this day.\nTap + to add a study period.",
+    emptyDaySlots = "No classes for this day yet.",
     breakFallbackLabel = "Canteen / Break",
     subjectTeacherFallback = "Subject Teacher",
     slotOptionsDesc = "Options",
@@ -181,7 +208,10 @@ val EnTimetableStrings = TimetableStrings(
     // Tomorrow view
     bookTypeTextbook = "Textbook",
     bookTypeWorkbook = "Activity Book",
-    allBooksChecked = "✅ All books checked for tomorrow!",
+    preparation = "Prepare",
+    booksFor = { "Books for $it" },
+    noBooks = "No books listed for these classes.",
+    noLessons = "No subject timetable for this day yet.",
 
     // Add slot dialog
     addSlotTitle = "➕ Add Study Period",

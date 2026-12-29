@@ -1,9 +1,10 @@
 package my.slotify.app.feature.timetable
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.*
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -20,40 +21,30 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import kotlinx.coroutines.launch
 import my.slotify.app.core.database.SchoolSessionEntity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import my.slotify.app.core.di.SlotifyViewModelFactory
-import my.slotify.app.core.database.StudentEntity
 import my.slotify.app.core.database.TimetableSlotEntity
 import my.slotify.app.core.designsystem.theme.LocalAppLanguage
 import my.slotify.app.core.designsystem.theme.NeumorphicElevation
 import my.slotify.app.core.designsystem.theme.SlotifyColors
 import my.slotify.app.core.designsystem.theme.SlotifyShapes
 import my.slotify.app.core.designsystem.theme.neumorphic
-import my.slotify.app.core.designsystem.theme.neumorphicClickable
 import my.slotify.app.core.designsystem.theme.strings
 import my.slotify.app.core.model.KpmSubjectCatalog
-import java.util.Calendar
 import java.util.UUID
 import androidx.compose.runtime.saveable.rememberSaveable
 import my.slotify.app.core.time.SchoolDay
-import my.slotify.app.core.model.AttireGuide
 import my.slotify.app.core.time.TimeOfDay
 import my.slotify.app.core.time.rememberNow
 import my.slotify.app.core.designsystem.component.slotifySection
-import my.slotify.app.core.designsystem.component.ScheduleCard
 import my.slotify.app.core.designsystem.component.SlotifyScreenTitle
 import my.slotify.app.core.designsystem.theme.SlotStatus
 import my.slotify.app.core.designsystem.theme.AppLanguage
-import my.slotify.app.core.time.SlotState
 import my.slotify.app.core.time.SlotStates
-import androidx.compose.foundation.shape.RoundedCornerShape
 import java.util.Locale
 
 enum class TimetableViewMode {
@@ -68,17 +59,16 @@ fun TimetableScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val selectedStudent = state.student
-    val slots = state.slots
+    val allSlots = state.slots
     val session = state.activeSession
     val sessions = state.sessions
-    val onToggleYearInversion: () -> Unit = viewModel::nextSession
     val liveNow by rememberNow()
     val today = liveNow.toLocalDate()
     val todayDow: Int? = SchoolDay.of(today)
 
     var viewMode by remember { mutableStateOf(TimetableViewMode.DAY) }
     var selectedDay by rememberSaveable { mutableIntStateOf(todayDow ?: SchoolDay.MONDAY) }
-    var showAddSlotDialog by remember { mutableStateOf(false) }
+    var editingId by remember(selectedStudent?.id) { mutableStateOf<String?>(null) }
 
     // Optional time preview (null = live clock).
     var simulatedMinutes by remember { mutableStateOf<Int?>(null) }
@@ -87,8 +77,18 @@ fun TimetableScreen(
     val days =
         listOf(ts.dayMonday to 1, ts.dayTuesday to 2, ts.dayWednesday to 3, ts.dayThursday to 4, ts.dayFriday to 5)
 
-    val allSlots = slots
-    val currentSlots = allSlots.filter { it.dayOfWeek == selectedDay }
+    val groups = remember(selectedStudent?.id, selectedDay, sessions, allSlots) {
+        timetableGroups(selectedStudent?.id, selectedDay, sessions, allSlots)
+    }
+    val lessons = remember(allSlots) {
+        allSlots.filterNot { it.isSessionMarker() }.filter { TimeOfDay.isValidRange(it.startTime, it.endTime) }
+            .map {
+                it.copy(
+                    startTime = TimeOfDay.normalize(it.startTime)!!,
+                    endTime = TimeOfDay.normalize(it.endTime)!!
+                )
+            }
+    }
 
     // School week shown: this week on school days, next week at the weekend.
     val appLanguage = LocalAppLanguage.current
@@ -111,24 +111,18 @@ fun TimetableScreen(
             )
         } – ${end.format(dm)}"
     }
-    val dayStates = remember(currentSlots, selectedDay, todayDow, liveNow.hour, liveNow.minute) {
-        SlotStates.forDay(currentSlots, if (selectedDay == todayDow) liveNow.hour * 60 + liveNow.minute else null)
+    val now = liveNow.hour * 60 + liveNow.minute
+    val dayStates = remember(lessons, selectedDay, todayDow, now) {
+        SlotStates.forDay(lessons.filter { it.dayOfWeek == selectedDay }, now.takeIf { selectedDay == todayDow })
+            .associate { it.first.id to it.second }
     }
-    val sch = strings.scheduleUi
-
-    // Live tracking uses today's slots (none on weekends); a time preview uses the selected day.
-    val currentSimMinutes = simulatedMinutes ?: (liveNow.hour * 60 + liveNow.minute)
-    val trackedSlots = if (simulatedMinutes != null) currentSlots
-    else if (todayDow != null) allSlots.filter { it.dayOfWeek == todayDow } else emptyList()
-    val activeSlot = trackedSlots.firstOrNull { slot ->
-        val startMin = parseTimeToMinutes(slot.startTime)
-        val endMin = parseTimeToMinutes(slot.endTime)
-        currentSimMinutes in startMin until endMin
+    val currentSimMinutes = simulatedMinutes ?: now
+    val trackedDay = if (simulatedMinutes == null) todayDow else selectedDay
+    val tracked = remember(lessons, trackedDay, currentSimMinutes) {
+        SlotStates.forDay(lessons.filter { it.dayOfWeek == trackedDay }, currentSimMinutes)
     }
-    val nextSlot = trackedSlots.firstOrNull { slot ->
-        val startMin = parseTimeToMinutes(slot.startTime)
-        startMin > currentSimMinutes
-    }
+    val activeSlot = tracked.firstOrNull { it.second.minutesLeft != null }?.first
+    val nextSlot = tracked.firstOrNull { it.second.status == SlotStatus.NEXT }?.first
 
     // Next school day's slots for the book list (Friday/weekend → Monday)
     val tomorrowDow = SchoolDay.nextAfter(today)
@@ -141,90 +135,16 @@ fun TimetableScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .background(SlotifyColors.CanvasBase)
-                .padding(horizontal = 10.dp, vertical = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item { SlotifyScreenTitle(title = strings.timetable, subtitle = weekRangeLabel) }
 
-            // Session badge and actions
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            // Session badge — shows active session context (SRA Pagi / SK Petang)
-                            if (session != null) {
-                                val sessionLabel = when (session.sessionTimeType) {
-                                    "PAGI" -> ts.sessionBadgeMorning(session.schoolName.substringBefore(" ").take(3))
-                                    "PETANG" -> ts.sessionBadgeAfternoon(
-                                        session.schoolName.substringBefore(" ").take(3)
-                                    )
-
-                                    "FULL_DAY" -> "🏫 ${session.schoolName.substringBefore(" ").take(4)}"
-                                    else -> session.sessionTimeType
-                                }
-                                val badgeColor = when (session.sessionTimeType) {
-                                    "PAGI" -> SlotifyColors.KpmSkyBlue
-                                    "PETANG" -> SlotifyColors.ActionAmber
-                                    "FULL_DAY" -> SlotifyColors.SuccessMint
-                                    else -> SlotifyColors.TextSecondary
-                                }
-                                Box(
-                                    modifier = Modifier
-                                        .background(badgeColor.copy(alpha = 0.15f), SlotifyShapes.Small)
-                                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                                ) {
-                                    Text(
-                                        text = sessionLabel,
-                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                        color = badgeColor
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        // Add Slot FAB-style button (only when DB is available)
-                        if (session != null) {
-                            IconButton(
-                                onClick = { showAddSlotDialog = true },
-                                modifier = Modifier
-                                    .size(44.dp)
-                                    .background(SlotifyColors.Brand, CircleShape)
-                            ) {
-                                Icon(
-                                    Icons.Default.Add,
-                                    contentDescription = ts.addSlotDesc,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
-
-                        // Session Toggle: only shown when student has multiple sessions
-                        if (sessions.size > 1) {
-                            IconButton(
-                                onClick = onToggleYearInversion,
-                                modifier = Modifier
-                                    .size(44.dp)
-                                    .background(SlotifyColors.SurfaceCard, CircleShape)
-                            ) {
-                                Icon(
-                                    Icons.Default.Autorenew,
-                                    contentDescription = strings.sessionToggleDesc,
-                                    tint = SlotifyColors.KpmSkyBlue,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
-                    }
+            selectedStudent?.let { student ->
+                item {
+                    Text(
+                        student.nickname.ifBlank { student.fullName }, style = MaterialTheme.typography.titleLarge,
+                        color = SlotifyColors.TextPrimary, modifier = Modifier.semantics { heading() })
                 }
             }
 
@@ -233,13 +153,13 @@ fun TimetableScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(50))
+                        .clip(SlotifyShapes.Large)
                         .background(SlotifyColors.SurfaceCard)
                         .padding(4.dp)
                 ) {
-                    Row(modifier = Modifier.fillMaxWidth()) {
+                    Row(modifier = Modifier.fillMaxWidth().selectableGroup()) {
                         ViewModeTab(
-                            title = strings.dayView,
+                            title = ts.dayLabel,
                             icon = Icons.Default.CalendarToday,
                             isSelected = viewMode == TimetableViewMode.DAY,
                             modifier = Modifier.weight(1f)
@@ -253,7 +173,7 @@ fun TimetableScreen(
                         ) { viewMode = TimetableViewMode.WEEK }
 
                         ViewModeTab(
-                            title = strings.tomorrowView,
+                            title = ts.preparation,
                             icon = Icons.Default.FastForward,
                             isSelected = viewMode == TimetableViewMode.TOMORROW,
                             modifier = Modifier.weight(1f)
@@ -268,8 +188,8 @@ fun TimetableScreen(
                     // Days Filter Tabs (Isnin - Jumaat)
                     item {
                         LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            modifier = Modifier.padding(vertical = 2.dp)
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.selectableGroup()
                         ) {
                             items(days) { (dayName, dayIndex) ->
                                 val isSelected = selectedDay == dayIndex
@@ -278,13 +198,18 @@ fun TimetableScreen(
                                 Column(
                                     modifier = Modifier
                                         .defaultMinSize(minWidth = 56.dp, minHeight = 48.dp)
-                                        .clip(RoundedCornerShape(50))
+                                        .clip(SlotifyShapes.Large)
                                         .background(if (isSelected) SlotifyColors.Brand else SlotifyColors.SurfaceCard)
-                                        .clickable { selectedDay = dayIndex }
-                                        .padding(horizontal = 14.dp, vertical = 6.dp),
+                                        .selectable(isSelected, role = Role.Tab) { selectedDay = dayIndex }
+                                        .semantics {
+                                            contentDescription =
+                                                dayName + if (dayIndex == todayDow) ", " + ts.today else ""
+                                        }
+                                        .padding(horizontal = 12.dp, vertical = 8.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
+                                        if (isSelected) Icon(Icons.Default.Check, null, Modifier.size(16.dp), tint = fg)
                                         Text(dayName.take(3), style = MaterialTheme.typography.labelLarge, color = fg)
                                         if (dayIndex == todayDow) {
                                             Spacer(Modifier.width(4.dp))
@@ -326,26 +251,33 @@ fun TimetableScreen(
                         }
                     }
 
-                    // Slots list
-                    if (currentSlots.isEmpty()) {
-                        item {
-                            ScheduleCard(title = sch.freeDayTitle, time = ts.emptyDaySlots, status = SlotStatus.NOW)
+                    if (groups.isEmpty()) item { Text(ts.noSessions, color = SlotifyColors.TextPrimary) }
+                    groups.forEach { group ->
+                        item(key = "session:" + group.session.id) {
+                            SessionHeader(group) { editingId = group.session.id }
                         }
-                    } else {
-                        items(dayStates, key = { it.first.id }) { (slot, st) ->
-                            TimetableSlotCard(
-                                slot = slot,
-                                state = st,
-                                canDelete = session != null,
-                                onDelete = { viewModel.deleteSlot(slot) }
-                            )
+                        items(group.slots, key = { "slot:" + it.id }) { slot ->
+                            TimetableSlotCard(slot, dayStates[slot.id]) { viewModel.deleteSlot(slot) }
                         }
                     }
                 }
 
                 TimetableViewMode.WEEK -> {
                     item {
-                        WeekOverviewView(allSlots)
+                        if (session != null) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(session.label(ts), Modifier.weight(1f), color = SlotifyColors.TextPrimary)
+                                if (sessions.size > 1) {
+                                    IconButton(onClick = viewModel::nextSession) {
+                                        Icon(Icons.Default.Autorenew, strings.sessionToggleDesc)
+                                    }
+                                }
+                                IconButton(onClick = { editingId = session.id }) {
+                                    Icon(Icons.Default.Add, ts.addSlotDesc + ": " + session.label(ts))
+                                }
+                            }
+                        }
+                        WeekOverviewView(allSlots.filter { it.sessionId == session?.id })
                     }
                 }
 
@@ -361,14 +293,20 @@ fun TimetableScreen(
                 title = ts.groupTracker,
                 expanded = trackerOpen,
                 onToggle = { trackerOpen = !trackerOpen },
-                summary = activeSlot?.let { ts.trackerSummary(it.subjectName) }
+                summary = if (simulatedMinutes != null) ts.clockPreviewTag else activeSlot?.let {
+                    ts.trackerSummary(
+                        it.label(
+                            appLanguage
+                        )
+                    )
+                }
             ) {
                 // Realtime Tracker Card
                 item {
                     RealtimeClassTrackerCard(
                         activeSlot = activeSlot,
                         nextSlot = nextSlot,
-                        simulatedTime = String.format(
+                        simulatedTime = days.firstOrNull { it.second == trackedDay }?.first.orEmpty() + " " + String.format(
                             java.util.Locale.US,
                             "%02d:%02d",
                             currentSimMinutes / 60,
@@ -386,27 +324,27 @@ fun TimetableScreen(
             item { Spacer(Modifier.height(16.dp)) }
         }
 
-        // Add Slot Dialog
-        if (showAddSlotDialog && session != null) {
+        sessions.firstOrNull { it.id == editingId }?.let { target ->
             AddSlotDialog(
-                session = session,
+                session = target,
                 preselectedDay = selectedDay,
-                existingSlotsCount = currentSlots.size,
-                onDismiss = { showAddSlotDialog = false },
+                existingSlots = allSlots.filter { it.sessionId == target.id },
+                onDismiss = { editingId = null },
                 onConfirm = { newSlot ->
                     viewModel.addSlot(newSlot)
-                    showAddSlotDialog = false
+                    editingId = null
                 }
             )
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AddSlotDialog(
     session: SchoolSessionEntity,
     preselectedDay: Int,
-    existingSlotsCount: Int,
+    existingSlots: List<TimetableSlotEntity>,
     onDismiss: () -> Unit,
     onConfirm: (TimetableSlotEntity) -> Unit
 ) {
@@ -417,8 +355,13 @@ private fun AddSlotDialog(
 
     var selectedDay by remember { mutableIntStateOf(preselectedDay) }
     var selectedSubject by remember { mutableStateOf(subjects.first()) }
-    var startTime by remember { mutableStateOf("08:00") }
-    var endTime by remember { mutableStateOf("08:30") }
+    val sessionStart = TimeOfDay.normalize(session.startTime)
+    var startTime by remember { mutableStateOf(sessionStart.orEmpty()) }
+    var endTime by remember {
+        mutableStateOf(sessionStart?.let {
+            java.time.LocalTime.parse(it).plusMinutes(30).toString()
+        }.orEmpty())
+    }
     var teacherName by remember { mutableStateOf("") }
     var room by remember { mutableStateOf("") }
     var requiresTextbook by remember { mutableStateOf(true) }
@@ -436,7 +379,7 @@ private fun AddSlotDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 // Header
                 Row(
@@ -446,6 +389,7 @@ private fun AddSlotDialog(
                 ) {
                     Text(
                         text = ts.addSlotTitle,
+                        modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                         color = SlotifyColors.TextPrimary
                     )
@@ -460,22 +404,24 @@ private fun AddSlotDialog(
 
                 HorizontalDivider(color = SlotifyColors.BorderSubtle)
 
+                Text(session.label(ts), color = SlotifyColors.TextPrimary)
+
                 // Day Selector
                 Text(ts.dayLabel, style = MaterialTheme.typography.labelMedium, color = SlotifyColors.TextSecondary)
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                LazyRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(days) { (dayName, dayIdx) ->
                         val isSel = selectedDay == dayIdx
                         Box(
                             modifier = Modifier
-                                .defaultMinSize(minHeight = 40.dp)
+                                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                                 .clip(SlotifyShapes.Small)
                                 .background(if (isSel) SlotifyColors.KpmSkyBlue else SlotifyColors.CanvasBase)
-                                .clickable { selectedDay = dayIdx }
+                                .selectable(isSel, role = Role.RadioButton) { selectedDay = dayIdx }
                                 .padding(horizontal = 12.dp, vertical = 6.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                dayName,
+                                if (isSel) "✓ " + dayName else dayName,
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal,
                                 color = if (isSel) MaterialTheme.colorScheme.onPrimary else SlotifyColors.TextPrimary
@@ -486,65 +432,36 @@ private fun AddSlotDialog(
 
                 // Subject Picker
                 Text(ts.subjectLabel, style = MaterialTheme.typography.labelMedium, color = SlotifyColors.TextSecondary)
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(selectedSubject.color.copy(alpha = 0.08f), SlotifyShapes.Medium)
-                        .padding(10.dp)
+                Text(
+                    if (LocalAppLanguage.current == AppLanguage.EN) selectedSubject.nameEn else selectedSubject.nameBm,
+                    color = SlotifyColors.TextPrimary
+                )
+                FlowRow(
+                    Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    // Show current selection + scroll grid
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        // Selected subject preview
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .size(32.dp)
-                                    .background(selectedSubject.color.copy(alpha = 0.15f), SlotifyShapes.XSmall),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    selectedSubject.code,
-                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                                    color = selectedSubject.color,
-                                    fontSize = 10.sp
-                                )
-                            }
-                            Spacer(Modifier.width(8.dp))
+                    subjects.forEach { subject ->
+                        val selected = subject.code == selectedSubject.code
+                        val name = if (LocalAppLanguage.current == AppLanguage.EN) subject.nameEn else subject.nameBm
+                        Box(
+                            Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).clip(SlotifyShapes.Small)
+                                .background(if (selected) MaterialTheme.colorScheme.primary else SlotifyColors.CanvasBase)
+                                .selectable(selected, role = Role.RadioButton) { selectedSubject = subject }
+                                .semantics { contentDescription = name }.padding(8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
                             Text(
-                                selectedSubject.nameBm,
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = SlotifyColors.TextPrimary
+                                if (selected) "✓ " + subject.code else subject.code,
+                                color = if (selected) MaterialTheme.colorScheme.onPrimary else SlotifyColors.TextPrimary,
+                                style = MaterialTheme.typography.labelLarge
                             )
-                        }
-                        // Subject chip grid
-                        val rows = subjects.chunked(5)
-                        rows.forEach { rowItems ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                rowItems.forEach { subj ->
-                                    val isSel = selectedSubject.code == subj.code
-                                    Box(
-                                        modifier = Modifier
-                                            .clip(SlotifyShapes.XSmall)
-                                            .background(if (isSel) subj.color else SlotifyColors.CanvasBase)
-                                            .clickable { selectedSubject = subj }
-                                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                                    ) {
-                                        Text(
-                                            subj.code,
-                                            fontSize = 10.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = if (isSel) Color.White else subj.color
-                                        )
-                                    }
-                                }
-                            }
                         }
                     }
                 }
 
                 // Time inputs
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
@@ -558,7 +475,7 @@ private fun AddSlotDialog(
                             onValueChange = { if (it.length <= 5) startTime = it },
                             placeholder = { Text("08:00") },
                             singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().semantics { contentDescription = ts.startTimeLabel },
                             shape = SlotifyShapes.Small,
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = SlotifyColors.KpmSkyBlue,
@@ -579,7 +496,7 @@ private fun AddSlotDialog(
                             onValueChange = { if (it.length <= 5) endTime = it },
                             placeholder = { Text("08:30") },
                             singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().semantics { contentDescription = ts.endTimeLabel },
                             shape = SlotifyShapes.Small,
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = SlotifyColors.KpmSkyBlue,
@@ -602,7 +519,7 @@ private fun AddSlotDialog(
                     onValueChange = { teacherName = it },
                     placeholder = { Text(ts.teacherNamePlaceholder) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = ts.teacherNameLabel },
                     shape = SlotifyShapes.Small,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = SlotifyColors.KpmSkyBlue,
@@ -623,7 +540,7 @@ private fun AddSlotDialog(
                     onValueChange = { room = it },
                     placeholder = { Text(ts.roomPlaceholder) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = ts.roomLabel },
                     shape = SlotifyShapes.Small,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = SlotifyColors.KpmSkyBlue,
@@ -637,7 +554,7 @@ private fun AddSlotDialog(
                 if (!selectedSubject.isRehat) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -645,10 +562,10 @@ private fun AddSlotDialog(
                                 .weight(1f)
                                 .clip(SlotifyShapes.Small)
                                 .background(if (requiresTextbook) SlotifyColors.KpmSkyBlue.copy(0.1f) else SlotifyColors.CanvasBase)
-                                .clickable { requiresTextbook = !requiresTextbook }
+                                .toggleable(requiresTextbook, role = Role.Checkbox) { requiresTextbook = it }
                                 .padding(8.dp)
                         ) {
-                            Checkbox(checked = requiresTextbook, onCheckedChange = { requiresTextbook = it })
+                            Checkbox(checked = requiresTextbook, onCheckedChange = null)
                             Text(
                                 ts.textbookToggle,
                                 style = MaterialTheme.typography.bodySmall,
@@ -661,10 +578,10 @@ private fun AddSlotDialog(
                                 .weight(1f)
                                 .clip(SlotifyShapes.Small)
                                 .background(if (requiresWorkbook) SlotifyColors.ActionAmber.copy(0.1f) else SlotifyColors.CanvasBase)
-                                .clickable { requiresWorkbook = !requiresWorkbook }
+                                .toggleable(requiresWorkbook, role = Role.Checkbox) { requiresWorkbook = it }
                                 .padding(8.dp)
                         ) {
-                            Checkbox(checked = requiresWorkbook, onCheckedChange = { requiresWorkbook = it })
+                            Checkbox(checked = requiresWorkbook, onCheckedChange = null)
                             Text(
                                 ts.workbookToggle,
                                 style = MaterialTheme.typography.bodySmall,
@@ -692,7 +609,8 @@ private fun AddSlotDialog(
                             id = UUID.randomUUID().toString(),
                             sessionId = session.id,
                             dayOfWeek = selectedDay,
-                            periodIndex = existingSlotsCount + 1,
+                            periodIndex = (existingSlots.filter { it.dayOfWeek == selectedDay }
+                                .maxOfOrNull { it.periodIndex } ?: 0) + 1,
                             startTime = normalizedStart!!,
                             endTime = normalizedEnd!!,
                             subjectCode = selectedSubject.code,
@@ -705,7 +623,7 @@ private fun AddSlotDialog(
                         )
                         onConfirm(slot)
                     },
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = SlotifyColors.KpmSkyBlue),
                     shape = SlotifyShapes.Medium
                 ) {
@@ -731,15 +649,16 @@ private fun ViewModeTab(
 ) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(50))
+            .clip(SlotifyShapes.Large)
             .background(if (isSelected) SlotifyColors.Brand else Color.Transparent)
-            .clickable(onClick = onClick)
-            .padding(vertical = 10.dp),
+            .heightIn(min = 48.dp)
+            .selectable(isSelected, role = Role.Tab, onClick = onClick)
+            .padding(vertical = 8.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                imageVector = icon,
+                imageVector = if (isSelected) Icons.Default.Check else icon,
                 contentDescription = null,
                 tint = if (isSelected) MaterialTheme.colorScheme.onPrimary else SlotifyColors.TextSecondary,
                 modifier = Modifier.size(14.dp)
@@ -747,7 +666,7 @@ private fun ViewModeTab(
             Spacer(Modifier.width(4.dp))
             Text(
                 text = title,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.labelMedium,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                 color = if (isSelected) MaterialTheme.colorScheme.onPrimary else SlotifyColors.TextPrimary
             )
@@ -765,370 +684,28 @@ private fun RealtimeClassTrackerCard(
     onSimulateAfternoon: () -> Unit,
     onLive: () -> Unit
 ) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .neumorphic(elevation = NeumorphicElevation.HIGH, cornerRadius = SlotifyShapes.LargeDp)
-            .background(SlotifyColors.SurfaceCard, SlotifyShapes.Large)
-            .padding(14.dp)
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(10.dp)
-                            .clip(CircleShape)
-                            .background(SlotifyColors.SuccessMint)
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = "${strings.realtimeTrackerTitle} ($simulatedTime)",
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                        color = SlotifyColors.TextPrimary
-                    )
-                }
-
-                // Time Simulation Chips
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    SimTimeChip(strings.timetableUi.simLiveChip, onClick = onLive)
-                    SimTimeChip("08:15", onClick = onSimulateMorning)
-                    SimTimeChip("10:15", onClick = onSimulateNoon)
-                    SimTimeChip("14:30", onClick = onSimulateAfternoon)
-                }
-            }
-
-            HorizontalDivider(color = SlotifyColors.BorderSubtle, thickness = 0.8.dp)
-
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .background(SlotifyColors.ActionAmber.copy(alpha = 0.12f), SlotifyShapes.Medium)
-                        .padding(10.dp)
-                ) {
-                    Column {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                strings.ongoingStatus,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = SlotifyColors.ActionAmber
-                            )
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        if (activeSlot != null) {
-                            Text(
-                                text = activeSlot.subjectName,
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                color = SlotifyColors.TextPrimary,
-                                maxLines = 1
-                            )
-                            Text(
-                                text = "${activeSlot.startTime} – ${activeSlot.endTime}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = SlotifyColors.TextSecondary
-                            )
-                        } else {
-                            Text(
-                                text = strings.timetableUi.noClassOrBreak,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = SlotifyColors.TextSecondary
-                            )
-                        }
-                    }
-                }
-
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .background(SlotifyColors.KpmSkyBlue.copy(alpha = 0.12f), SlotifyShapes.Medium)
-                        .padding(10.dp)
-                ) {
-                    Column {
-                        Text(
-                            strings.nextStatus,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = SlotifyColors.KpmSkyBlue
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        if (nextSlot != null) {
-                            Text(
-                                text = nextSlot.subjectName,
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                color = SlotifyColors.TextPrimary,
-                                maxLines = 1
-                            )
-                            Text(
-                                text = "${strings.startPrefix} ${nextSlot.startTime} (${nextSlot.subjectCode})",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = SlotifyColors.TextSecondary
-                            )
-                        } else {
-                            Text(
-                                text = strings.timetableUi.sessionFinished,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = SlotifyColors.TextSecondary
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SimTimeChip(label: String, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .clip(SlotifyShapes.XSmall)
-            .background(SlotifyColors.CanvasBase)
-            .neumorphicClickable(cornerRadius = 6.dp, onClick = onClick)
-            .padding(horizontal = 6.dp, vertical = 2.dp)
-    ) {
-        Text(text = label, fontSize = 10.sp, color = SlotifyColors.TextSecondary, fontWeight = FontWeight.Medium)
-    }
-}
-
-@Composable
-private fun TimetableSlotCard(
-    slot: TimetableSlotEntity,
-    state: SlotState,
-    canDelete: Boolean = false,
-    onDelete: () -> Unit = {}
-) {
-    val sch = strings.scheduleUi
     val ts = strings.timetableUi
-    var showDeleteConfirm by remember { mutableStateOf(false) }
-    val chip = when (state.status) {
-        SlotStatus.COMPLETED -> sch.statusCompleted
-        SlotStatus.NOW -> sch.statusNow
-        SlotStatus.NEXT -> state.minutesUntilStart?.let { sch.statusIn(it) }
-        SlotStatus.BREAK -> sch.statusBreak
-        else -> null
-    }
-    ScheduleCard(
-        title = slot.subjectName,
-        time = "${slot.startTime} – ${slot.endTime}",
-        status = state.status,
-        modifier = Modifier.animateContentSize(),
-        subtitle = slotPlaceLine(slot) ?: if (slot.isRehat) ts.breakFallbackLabel else null,
-        subtitleIcon = if (slot.room.isNullOrBlank()) Icons.Default.Person else Icons.Default.Place,
-        chip = chip,
-        accent = when (state.status) {
-            SlotStatus.COMPLETED, SlotStatus.NOW, SlotStatus.BREAK -> null
-            else -> SlotifyColors.subjectColor(slot.subjectCode)
-        },
-        trailing = if (canDelete) {
-            {
-                IconButton(onClick = { showDeleteConfirm = !showDeleteConfirm }, modifier = Modifier.size(44.dp)) {
-                    Icon(
-                        if (showDeleteConfirm) Icons.Default.ExpandLess else Icons.Default.MoreVert,
-                        contentDescription = ts.slotOptionsDesc,
-                        tint = SlotifyColors.TextSecondary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
-        } else null,
-        footer = {
-            AnimatedVisibility(visible = showDeleteConfirm) {
-                Row(modifier = Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.End) {
-                    TextButton(
-                        onClick = { showDeleteConfirm = false },
-                        colors = ButtonDefaults.textButtonColors(contentColor = SlotifyColors.TextSecondary)
-                    ) { Text(strings.cancelButton) }
-                    Spacer(Modifier.width(8.dp))
-                    Button(
-                        onClick = onDelete,
-                        colors = ButtonDefaults.buttonColors(containerColor = SlotifyColors.EnglishRed),
-                        shape = SlotifyShapes.Medium,
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
-                    ) {
-                        Icon(
-                            Icons.Default.Delete,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Spacer(Modifier.width(4.dp))
-                        Text(ts.deleteSlotButton, style = MaterialTheme.typography.labelLarge, color = Color.White)
-                    }
-                }
-            }
+    val language = LocalAppLanguage.current
+    Column(
+        Modifier.fillMaxWidth().background(SlotifyColors.SurfaceCard, SlotifyShapes.Large).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(strings.realtimeTrackerTitle + " · " + simulatedTime, color = SlotifyColors.TextPrimary)
+        LazyRow {
+            item { TextButton(onClick = onLive) { Text(ts.simLiveChip) } }
+            item { TextButton(onClick = onSimulateMorning) { Text("08:15") } }
+            item { TextButton(onClick = onSimulateNoon) { Text("10:15") } }
+            item { TextButton(onClick = onSimulateAfternoon) { Text("14:30") } }
         }
-    )
-}
-
-@Composable
-private fun WeekOverviewView(slots: List<TimetableSlotEntity>) {
-    val ts = strings.timetableUi
-    val appLanguage = LocalAppLanguage.current
-    val days = listOf(
-        Triple(ts.dayMonday, 1, AttireGuide.forSchoolDay(1, appLanguage)),
-        Triple(ts.dayTuesday, 2, AttireGuide.forSchoolDay(2, appLanguage)),
-        Triple(ts.dayWednesday, 3, AttireGuide.forSchoolDay(3, appLanguage)),
-        Triple(ts.dayThursday, 4, AttireGuide.forSchoolDay(4, appLanguage)),
-        Triple(ts.dayFriday, 5, AttireGuide.forSchoolDay(5, appLanguage))
-    )
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-            text = strings.weeklyAttireSummaryTitle,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            strings.ongoingStatus + ": " + (activeSlot?.summary(language) ?: ts.noClassOrBreak),
             color = SlotifyColors.TextPrimary
         )
-
-        days.forEach { (dayName, dayIdx, attire) ->
-            val daySlots = slots.filter { it.dayOfWeek == dayIdx }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .neumorphic(elevation = NeumorphicElevation.LOW, cornerRadius = SlotifyShapes.MediumDp)
-                    .background(SlotifyColors.SurfaceCard, SlotifyShapes.Medium)
-                    .padding(12.dp)
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            dayName,
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                            color = SlotifyColors.TextPrimary
-                        )
-                        Text(
-                            attire,
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                            color = SlotifyColors.ActionAmber
-                        )
-                    }
-                    if (daySlots.isNotEmpty()) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            daySlots.take(7).forEach { slot ->
-                                val meta = KpmSubjectCatalog.getSubject(slot.subjectCode)
-                                Box(
-                                    modifier = Modifier
-                                        .background(meta.color.copy(alpha = 0.2f), SlotifyShapes.XSmall)
-                                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                                ) {
-                                    Text(
-                                        slot.subjectCode,
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = meta.color
-                                    )
-                                }
-                            }
-                        }
-                    } else {
-                        Text(
-                            ts.noSlotsYet,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = SlotifyColors.TextTertiary
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun TomorrowViewSection(tomorrowSlots: List<TimetableSlotEntity>, tomorrowDow: Int) {
-    val ts = strings.timetableUi
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .neumorphic(elevation = NeumorphicElevation.MEDIUM, cornerRadius = SlotifyShapes.LargeDp)
-                .background(SlotifyColors.SurfaceCard, SlotifyShapes.Large)
-                .padding(14.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("👕", fontSize = 20.sp)
-                Spacer(Modifier.width(8.dp))
-                Column {
-                    Text(
-                        strings.tomorrowAttireTitle,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = SlotifyColors.TextPrimary
-                    )
-                    Text(
-                        AttireGuide.label(tomorrowDow, LocalAppLanguage.current),
-                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
-                        color = SlotifyColors.ScienceGreen
-                    )
-                }
-            }
-        }
-
         Text(
-            text = strings.tomorrowBooksTitle,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            strings.nextStatus + ": " + (nextSlot?.summary(language) ?: ts.sessionFinished),
             color = SlotifyColors.TextPrimary
         )
-
-        // Wire to real timetable data; fall back to hardcoded if DB empty
-        val books = if (tomorrowSlots.isNotEmpty()) {
-            tomorrowSlots
-                .filter { !it.isRehat && (it.requiresTextbook || it.requiresWorkbook) }
-                .map { slot ->
-                    val type = buildString {
-                        if (slot.requiresTextbook) append(ts.bookTypeTextbook)
-                        if (slot.requiresTextbook && slot.requiresWorkbook) append(" + ")
-                        if (slot.requiresWorkbook) append(ts.bookTypeWorkbook)
-                    }
-                    "📚 ${slot.subjectName} (${slot.subjectCode}) — $type"
-                }
-                .distinct()
-                .ifEmpty {
-                    listOf(ts.allBooksChecked)
-                }
-        } else {
-            listOf(
-                "📘 Buku Teks Bahasa Melayu Jilid 1",
-                "📙 Buku Aktiviti Matematik Bahagian 1",
-                "📗 Buku Amali Sains & Modul PBD",
-                "📕 Super Minds 4 English Workbook"
-            )
-        }
-
-        books.forEach { book ->
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .neumorphic(elevation = NeumorphicElevation.LOW, cornerRadius = SlotifyShapes.MediumDp)
-                    .background(SlotifyColors.SurfaceCard, SlotifyShapes.Medium)
-                    .padding(10.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Default.CheckCircle,
-                        contentDescription = null,
-                        tint = SlotifyColors.SuccessMint,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(text = book, style = MaterialTheme.typography.bodySmall, color = SlotifyColors.TextPrimary)
-                }
-            }
-        }
     }
-}
-
-private fun parseTimeToMinutes(timeStr: String): Int {
-    val parts = timeStr.split(":")
-    if (parts.size != 2) return 0
-    val h = parts[0].trim().toIntOrNull() ?: 0
-    val m = parts[1].trim().toIntOrNull() ?: 0
-    return h * 60 + m
 }
 
 /** "Room • Teacher" when both are known, else whichever exists. */
