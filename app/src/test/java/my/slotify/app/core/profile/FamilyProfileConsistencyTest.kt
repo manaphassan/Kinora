@@ -50,8 +50,16 @@ class FamilyProfileConsistencyTest {
 
     @Test
     fun everyRoute_hasKnownWaypoints_andOneStepPerLeg() {
+        if (profile.profileName == "local") {
+            assertTrue(profile.students.isEmpty() && profile.sessions.isEmpty() && profile.slots.isEmpty())
+            assertTrue(profile.defaultPois.isEmpty() && profile.routes.isEmpty() && profile.locationNodes.isEmpty())
+            assertTrue(profile.homework.isEmpty() && profile.exams.isEmpty() && profile.feeTemplates.isEmpty())
+            assertTrue(profile.icsImports.isEmpty() && profile.pbdAssessments.isEmpty() && profile.routineZones.isEmpty())
+        }
         val poiIds = profile.defaultPois.map { it.id }.toSet()
-        RouteSelection.entries.forEach { route ->
+        val expectedRoutes = if (profile.profileName == "local") emptySet() else RouteSelection.entries.toSet()
+        assertEquals(expectedRoutes, profile.routes.keys)
+        profile.routes.keys.forEach { route ->
             val r = profile.routes[route]
             assertNotNull("missing route $route", r)
             r!!

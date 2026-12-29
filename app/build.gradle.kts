@@ -9,13 +9,11 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
-// Family-specific seed data lives in a git-ignored directory. Fresh clones and CI
-// fall back to the committed, fictional demo profile. See MASTER_DOCUMENTATION §11.
-val privateProfileDir = file("family-profile/private")
-// `-PslotifyProfile=demo` forces the demo profile (e.g. to verify it builds/tests locally).
-val forceDemoProfile = (findProperty("slotifyProfile") as String?) == "demo"
-val familyProfileDir =
-    if (privateProfileDir.exists() && !forceDemoProfile) privateProfileDir else file("family-profile/demo")
+// Never package family records just because a developer has a private seed directory.
+val profile = providers.gradleProperty("slotifyProfile").orElse("local").get()
+require(profile in setOf("local", "demo", "private")) { "Unknown slotifyProfile" }
+val familyProfileDir = file("family-profile/$profile")
+require(familyProfileDir.isDirectory) { "Missing family-profile/$profile" }
 
 // Release signing credentials: keystore.properties (git-ignored) or environment variables.
 val keystoreProps = Properties().apply {
@@ -85,7 +83,7 @@ android {
             )
         }
         debug {
-            applicationIdSuffix = ".debug"
+            applicationIdSuffix = if (profile == "local") ".family" else ".debug"
         }
     }
 
