@@ -1,8 +1,16 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <color name="kinora_ivory">#FAF8F3</color>
+    <color name="kinora_evergreen">#174C43</color>
     <style name="Theme.Slotify" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:statusBarColor">#EDF2F7</item>
-        <item name="android:navigationBarColor">#EDF2F7</item>
+        <item name="android:windowBackground">@color/kinora_ivory</item>
+        <item name="android:statusBarColor">@color/kinora_ivory</item>
+        <item name="android:navigationBarColor">@color/kinora_ivory</item>
         <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+    <style name="Theme.Slotify.Launch">
+        <item name="android:windowBackground">@drawable/kinora_launch</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/kinora_ivory</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/ic_launcher_foreground</item>
     </style>
 </resources>

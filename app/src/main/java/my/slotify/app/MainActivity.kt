@@ -149,6 +149,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.Theme_Slotify)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 

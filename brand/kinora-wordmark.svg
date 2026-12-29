@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="96" viewBox="0 0 256 96" role="img" aria-labelledby="title">
+  <title id="title">Kinora</title>
+  <g fill="none" stroke="#174C43" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 21V75M42 21L8 54M23 40L44 75"/>
+    <path d="M62 37V75"/>
+    <path d="M83 37V75M83 53C83 31 115 29 115 52V75"/>
+    <circle cx="148" cy="56" r="19.5"/>
+    <path d="M182 37V75M182 54Q184 36 199 36"/>
+    <circle cx="227" cy="56" r="19"/>
+    <path d="M246 37V75"/>
+  </g>
+  <circle cx="62" cy="20" r="6" fill="#174C43"/>
+</svg>
