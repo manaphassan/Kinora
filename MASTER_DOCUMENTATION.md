@@ -94,7 +94,7 @@ flowchart TD
 
 ## 🎨 3. Design System
 
-**Brand transition (2026-12-29).** Kinora is the public name, chosen to reflect family routines beyond scheduling. See the [story](BRAND_STORY.md) and [brand guidelines](BRAND_DESIGN_SYSTEM.md) for the new identity. The launcher, splash, drawer, widget and reminders use Kinora. The application ID, schema paths, `Slotify` class names, Gradle properties and signing variables remain unchanged for compatibility.
+**Brand transition (2026-12-29).** Kinora is the public name, chosen to reflect family routines beyond scheduling. See the [story](BRAND_STORY.md) and [brand guidelines](BRAND_DESIGN_SYSTEM.md) for the new identity. The launcher, splash, sign-in, drawer, widget and reminders use Kinora. The application ID, schema paths, `Slotify` class names, Gradle properties and signing variables remain unchanged for compatibility.
 
 The adaptive and monochrome icons use `drawable/kinora_symbol.xml`, derived from [the symbol](brand/kinora-symbol.svg). The launch theme uses a centred drawable before Android 12 and platform splash attributes thereafter.
 - **Colour:** Evergreen on Ivory in light mode, Mint on Ink or Evergreen in dark mode. Nord retains its frost accent. `SlotifyColors.Brand` and `KpmSkyBlue` resolve to the current accent. Use `MaterialTheme.colorScheme.onPrimary` for foregrounds on primary buttons; hero cards retain a dark fill in both modes.
@@ -335,17 +335,20 @@ erDiagram
 
 ## 🔐 11. Family Profile (Private Data Isolation)
 
-All family-specific data — children's names, schools, classes, home/office coordinates, driver contacts, routines, fee templates, ICS timetables — is provided by a single object, `FamilyProfileData`, implementing `core/profile/FamilyProfile`.
+The default `local` build stores user records on the device. `FamilyProfileData` supplies optional seed records, not login identities. Update the same signed package in place to preserve Room data. Other package IDs have independent storage. Switching seeds does not delete existing rows, but seed-only constants such as routes are not migrated.
 
 | Source directory | Committed? | Used when |
 |---|---|---|
-| `app/family-profile/demo/` | ✅ Yes — fictional family | `app/family-profile/private/` does not exist (fresh clones, CI) |
-| `app/family-profile/private/` | ❌ No — `.gitignore`d | Present on the family's own machine |
+| `app/family-profile/local/` | Yes — no family records | Default; debug ID `my.slotify.app.family` |
+| `app/family-profile/demo/` | Yes — fictional family | `-PslotifyProfile=demo` |
+| `app/family-profile/private/` | No — ignored | Explicit `-PslotifyProfile=private` only; never distribute this APK |
 
-`app/build.gradle.kts` adds exactly one of these directories to the `main` source set (`java/` and `assets/`). Pass `-PslotifyProfile=demo` to force the demo profile even when a private one exists (useful to check the committed build). `FamilyProfileConsistencyTest` validates whichever profile is compiled in. To build with your own family:
+`app/build.gradle.kts` adds exactly one of these directories to the `main` source set (`java/` and `assets/`). Pass `-PslotifyProfile=demo` to force the demo profile even when a private one exists (useful to check the committed build). `FamilyProfileConsistencyTest` validates whichever profile is compiled in. Use the Profile screen to add children on ordinary local installs. For development only, to prepare an optional private seed:
 1. Copy `app/family-profile/demo/` to `app/family-profile/private/`.
 2. Edit `private/java/my/slotify/app/core/profile/FamilyProfileData.kt` and place any ICS files in `private/assets/`.
 3. **Back the private folder up separately** — it is intentionally not in git.
+
+First run: the owner sets a 4–6 digit PIN on the device, proving the existing rewards PIN first if configured. In the parent drawer, **Manage family PINs** enables a second trusted parent and separate child PINs. Both parents may reset any family PIN. Keep the second parent's PIN available for recovery; there is no remote reset. The rewards approval PIN is separate. Lock explicitly before handoff; stopping the activity also locks. This is an app-level access control, not database encryption. Keep USB debugging disabled on shared production devices. Widgets and notifications no longer show personal details.
 
 Stable IDs (e.g. `student-…`, `session-…`) must not change between releases, because existing installs reference them.
 

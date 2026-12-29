@@ -24,7 +24,7 @@
 
 **Kinora** membantu ibu bapa, penjaga dan anak-anak di Malaysia merancang hari persekolahan bersama. Semak jadual pagi dan petang, atur waktu menghantar dan menjemput anak, kemudian sediakan pakaian dan buku untuk esok. Aplikasi Android ini menyokong SK, SRA/SRAI dan tadika termasuk PASTI.
 
-**Kinora** helps Malaysian families plan school days together, from the first drop-off to packing tomorrow’s bag.
+**Kinora** helps Malaysian families plan school days together, from the first drop-off to packing tomorrow’s bag. Parents and children can use separate profiles on one Android device.
 
 ## Identiti Kinora
 
@@ -51,7 +51,8 @@ graph TD
 
 ### 1. 📅 Jadual Waktu Dwi-Sesi & Putaran Sesi (Sesi Pagi / Petang)
 - Menyokong jadual persekolahan dwi-sesi serentak: **Sesi Pagi (SRA)** dan **Sesi Petang (SK)**, serta **Sesi Penuh Integrasi (SRAI)** dan **Tadika / PASTI**.
-- **Enjin Pertukaran Sesi Automatik:** 1-ketikan untuk menukar giliran sesi apabila anak naik ke tahun baharu (cth: Darjah 4 [SRA Pagi / SK Petang] ➜ Darjah 5 [SK Pagi / SRA Petang]).
+- **Hari:** Semua sesi anak dipaparkan mengikut masa, termasuk jeda dan pertindihan. Tekan **+** di sebelah sekolah yang betul untuk menambah kelas. Paparan mingguan masih boleh ditukar mengikut sesi.
+- **Persediaan:** Semak pakaian dan buku untuk hari persekolahan seterusnya. Waktu sesi sahaja bukan jadual mata pelajaran.
 
 ### 2. 🎒 Buku Kena Bawa (School Bag Pack Helper)
 - Menjana senarai semak buku teks, buku latihan, dan buku aktiviti yang perlu dimasukkan ke dalam beg sekolah berdasarkan jadual hari esok.
@@ -65,13 +66,10 @@ graph TD
   - **Khamis:** Baju Koko T-Shirt / Batik Rasmi Sekolah.
   - **Jumaat:** Baju Melayu Putih Lengkap (Samping & Songkok) / Baju Kurung.
 
-### 4. 🚐 Logistik Peta & Pengesanan Dua Aliran Van (OpenStreetMap OSRM)
-- **100% Percuma & Sumber Terbuka:** Menggunakan enjin **OSRM** dan **OpenStreetMap (osmdroid)** tanpa kos API berbayar.
-- **Pengesanan Dua Aliran Van:**
-  - **Van Sekolah A:** Menguruskan Adam (Rumah ➜ SRA ➜ Taska ➜ SK ➜ Rumah).
-  - **Van Sekolah B:** Menguruskan Aisyah (Rumah ➜ SRAI ➜ Taska).
-- **Laluan Ambilan Petang Berantai Abah:** Mengira jarak pemanduan sebenar dan jangkaan masa ketibaan (ETA):
-  $$\text{Pejabat} \xrightarrow{\text{10 min}} \text{Tadika Danial} \xrightarrow{\text{8 min}} \text{Taska Aisyah} \xrightarrow{\text{10 min}} \text{Rumah}$$
+### 4. 🚐 Jemput anak
+- Ibu bapa boleh menyemak waktu tamat semua sesi hari ini tanpa membuka peta atau memberi akses lokasi. Jadual menggunakan minggu Isnin–Jumaat dan bukan rekod kehadiran.
+- Pilih **Siapa jemput?** untuk menetapkan penjemput. Tekan **Sahkan jemputan** selepas anak dijemput. Pengesahan boleh dibatalkan. Rekod hari ini dikongsi oleh kedua-dua profil ibu bapa pada peranti ini sahaja, tanpa penyegerakan atau mesej kepada penjemput.
+- **Buka peta dan laluan** untuk melihat lokasi. Peta dan pengiraan laluan menggunakan perkhidmatan dalam talian. Simulasi laluan bukan penjejakan van sebenar dan tidak mengesahkan jemputan.
 
 ### 5. 🎒 Peringatan Hantar Beg Transit Pagi
 - Modul khas untuk Abah sebelum keluar rumah: Peringatan menghantar beg transit dan baju salin SK Adam/Aisyah terus ke Taska Ceria supaya sedia digunakan pada waktu tengah hari.
@@ -164,13 +162,14 @@ Folder [`/drop`](drop/) disediakan khas untuk anda mencampakkan sebarang bahan m
 3. Biarkan Android Studio selesai menyelaraskan Gradle (*Sync Project with Gradle Files*).
 4. Tekan **Run (`Shift + F10`)** untuk melancarkan aplikasi pada telefon atau emulator!
 
-> **Profil keluarga:** klon baharu menggunakan keluarga contoh rekaan (`app/family-profile/demo/`). Untuk data keluarga sendiri, salin folder itu ke `app/family-profile/private/` (diabaikan oleh git) dan sunting `FamilyProfileData.kt`. Lihat [MASTER_DOCUMENTATION.md §11](MASTER_DOCUMENTATION.md#-11-family-profile-private-data-isolation).
+> **Satu aplikasi, beberapa profil:** Binaan lalai `local` menggunakan data pada peranti sahaja. Tetapkan PIN ibu bapa pertama pada peranti, tambah anak melalui **Profil → Tambah anak**, kemudian pilih **☰ → Urus PIN keluarga** untuk menetapkan PIN setiap anak dan ibu bapa kedua. Gunakan ikon kunci sebelum menyerahkan telefon. Tiada pemulihan melalui e-mel atau penyegerakan awan. Binaan demo memerlukan `-PslotifyProfile=demo`. Lihat [MASTER_DOCUMENTATION.md §11](MASTER_DOCUMENTATION.md#-11-family-profile-private-data-isolation).
 
 ---
 
 ## 📚 Pautan Dokumentasi Tambahan
 - 📘 [Dokumentasi Teknikal Induk (MASTER_DOCUMENTATION.md)](MASTER_DOCUMENTATION.md)
 - [Cerita Kinora](BRAND_STORY.md)
+- [Pelan reka bentuk Hari Ini](REDESIGN_PLAN.md)
 - [Nota keluaran](RELEASE_NOTES.md)
 - 🎨 [Sistem Reka Bentuk Penjenamaan (BRAND_DESIGN_SYSTEM.md)](BRAND_DESIGN_SYSTEM.md)
 - 🗺️ [Pelan Hala Tuju Produk (ROADMAP.md)](ROADMAP.md)

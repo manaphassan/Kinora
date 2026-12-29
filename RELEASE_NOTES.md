@@ -2,7 +2,7 @@
 
 ## Belum diterbitkan — Kinora untuk Android
 
-Nama dan simbol Kinora kini dipaparkan pada pelancar dan menu aplikasi. Tema cerah dan gelap menggunakan warna baharu, manakala tema Nord kekal tersedia. Widget serta notifikasi Bahasa Melayu dan Inggeris turut dikemas kini. ID aplikasi dan storan tempatan tidak berubah.
+Nama dan simbol Kinora kini dipaparkan pada pelancar dan skrin log masuk. Tema cerah dan gelap menggunakan warna baharu, manakala tema Nord kekal tersedia. Widget serta notifikasi Bahasa Melayu dan Inggeris turut dikemas kini. ID aplikasi dan storan tempatan tidak berubah.
 
 ## 2026-12-29 — Identiti Kinora (dokumentasi sahaja)
 
