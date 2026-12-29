@@ -210,7 +210,7 @@ data class AppStrings(
 )
 
 val BmStrings = AppStrings(
-    appTagline = "Susun Waktu Anak, Tenang Sepanjang Hari",
+    appTagline = "Keluarga Seiring, Hidup Teratur.",
     activeChild = "Pilih Anak Aktif",
     navMenu = "Menu Navigasi",
     today = "Hari Ini",
@@ -325,7 +325,7 @@ val BmStrings = AppStrings(
     enjoyRewardDesc = "Tahniah! Bintang telah ditolak. Nikmati ganjaran anda!",
 
     // Notification System
-    testNotificationTitle = "Uji Notifikasi Slotify",
+    testNotificationTitle = "Uji Notifikasi Kinora",
     testNotificationTriggered = "Notifikasi ujian telah dihantar ke panel telefon!",
     eveningAttireTitle = "Peringatan Uniform Esok",
     eveningAttireBody = "Sediakan uniform & semak jadual buku sekolah esok!",
@@ -400,7 +400,7 @@ val BmStrings = AppStrings(
 )
 
 val EnStrings = AppStrings(
-    appTagline = "Organize Kids' Schedule, Peace of Mind All Day",
+    appTagline = "Family life, in sync.",
     activeChild = "Active Child",
     navMenu = "Navigation Menu",
     today = "Today",
@@ -515,7 +515,7 @@ val EnStrings = AppStrings(
     enjoyRewardDesc = "Congratulations! Stars deducted. Enjoy your reward!",
 
     // Notification System
-    testNotificationTitle = "Test Slotify Notification",
+    testNotificationTitle = "Test Kinora Notification",
     testNotificationTriggered = "Test notification sent to device panel!",
     eveningAttireTitle = "Tomorrow Attire Reminder",
     eveningAttireBody = "Prepare school uniform & verify tomorrow's subject books!",

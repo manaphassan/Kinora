@@ -52,24 +52,20 @@ private fun body(weight: FontWeight, size: Int, line: Int, tracking: Double = 0.
         letterSpacing = tracking.sp
     )
 
-/**
- * Space Grotesk for headings, Inter for interface text. Sizes follow the style guide, scaled
- * slightly down for the denser cards (e.g. screen title 30 instead of 32).
- */
 val SlotifyTypography = Typography(
-    displayLarge = heading(FontWeight.Bold, 30, 36, -0.5),     // Screen title ("Hari Ini")
+    displayLarge = heading(FontWeight.Bold, 28, 36, -0.5),     // Screen title ("Hari Ini")
     displayMedium = heading(FontWeight.Bold, 26, 32, -0.3),
     displaySmall = heading(FontWeight.SemiBold, 22, 28, -0.2),  // Section heading ("Jadual hari ini")
     headlineLarge = heading(FontWeight.SemiBold, 22, 28, -0.2),
-    headlineMedium = heading(FontWeight.SemiBold, 19, 24),        // Hero class name
+    headlineMedium = heading(FontWeight.SemiBold, 20, 28),        // Hero class name
     headlineSmall = heading(FontWeight.SemiBold, 17, 22),        // Card heading
     titleLarge = heading(FontWeight.SemiBold, 16, 22),
     titleMedium = heading(FontWeight.SemiBold, 15, 20),
     titleSmall = body(FontWeight.SemiBold, 13, 18),
-    bodyLarge = body(FontWeight.Normal, 15, 22),
-    bodyMedium = body(FontWeight.Normal, 13, 19),
+    bodyLarge = body(FontWeight.Normal, 16, 24),
+    bodyMedium = body(FontWeight.Normal, 14, 20),
     bodySmall = body(FontWeight.Normal, 12, 17),
-    labelLarge = body(FontWeight.SemiBold, 13, 18),           // Buttons
-    labelMedium = body(FontWeight.Medium, 12, 16),             // Metadata (time, room)
+    labelLarge = body(FontWeight.SemiBold, 14, 20),           // Buttons
+    labelMedium = body(FontWeight.Medium, 14, 20),             // Metadata (time, room)
     labelSmall = body(FontWeight.SemiBold, 11, 14, 0.4),      // Small caps labels ("KELAS SEMASA")
 )

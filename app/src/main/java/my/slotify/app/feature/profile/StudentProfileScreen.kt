@@ -185,7 +185,7 @@ fun StudentProfileScreen(
                                         text = s.currentLevel,
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color.White
+                                        color = MaterialTheme.colorScheme.onPrimary
                                     )
                                 }
                                 Spacer(Modifier.width(6.dp))
@@ -387,15 +387,13 @@ fun StudentProfileScreen(
                                     Icon(
                                         Icons.Default.Add,
                                         contentDescription = null,
-                                        modifier = Modifier.size(14.dp),
-                                        tint = Color.White
+                                        modifier = Modifier.size(14.dp)
                                     )
                                     Spacer(Modifier.width(4.dp))
                                     Text(
                                         ps.recordTpButton,
                                         fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color.White
+                                        fontWeight = FontWeight.Bold
                                     )
                                 }
                             }
@@ -805,7 +803,7 @@ fun EditStudentProfileDialog(
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = SlotifyColors.KpmSkyBlue)
                     ) {
-                        Text(strings.saveButton, color = Color.White, fontWeight = FontWeight.Bold)
+                        Text(strings.saveButton, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -875,7 +873,7 @@ fun AddPbdAssessmentDialog(
                                 text = subj.first,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = if (isSelected) Color.White else SlotifyColors.TextPrimary
+                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else SlotifyColors.TextPrimary
                             )
                         }
                     }
@@ -909,7 +907,11 @@ fun AddPbdAssessmentDialog(
                                 text = "TP$tp",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = if (isSel) Color.White else SlotifyColors.TextPrimary
+                                color = when {
+                                    !isSel -> SlotifyColors.TextPrimary
+                                    tp >= 5 -> Color.White
+                                    else -> MaterialTheme.colorScheme.onPrimary
+                                }
                             )
                         }
                     }

@@ -53,7 +53,7 @@ val BmShellStrings = ShellStrings(
 
     // Home-screen widget install
     widgetPinRequesting = "Membuka pengesahan widget skrin utama...",
-    widgetPinUnsupported = "Sila tekan lama pada skrin utama dan pilih Widgets ➔ Slotify",
+    widgetPinUnsupported = "Sila tekan lama pada skrin utama dan pilih Widgets ➔ Kinora",
 
     // Reward vault
     chestClaimedBadge = "Dituntut",
@@ -86,7 +86,7 @@ val EnShellStrings = ShellStrings(
 
     // Home-screen widget install
     widgetPinRequesting = "Opening home screen widget confirmation...",
-    widgetPinUnsupported = "Long-press your home screen and choose Widgets ➔ Slotify",
+    widgetPinUnsupported = "Long-press your home screen and choose Widgets ➔ Kinora",
 
     // Reward vault
     chestClaimedBadge = "Claimed",

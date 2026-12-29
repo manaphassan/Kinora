@@ -1,6 +1,6 @@
-# 📥 Slotify Idea Drop Hub (`/drop`)
+# 📥 Kinora Idea Drop Hub (`/drop`)
 
-> **Tempat Letak Idea & Bahan Mentah Projek Slotify**  
+> **Tempat Letak Idea & Bahan Mentah Projek Kinora**
 > Gunakan folder ini untuk meletakkan sebarang nota ringkas, tangkapan skrin jadual waktu anak, lakaran idea UI, fail suara, atau dokumen PDF berkaitan sekolah anak.
 
 ---
@@ -15,7 +15,7 @@
    - Senarai guru dan nombor telefon WhatsApp.
    - Maklumat koordinat nod rumah, taska, atau sekolah.
 3. **🎨 Lakaran & Reka Bentuk UI (`.png`, `.svg`, `.fig`):**
-   - Lakaran susun atur widget Neumorphic.
+   - Lakaran susun atur widget mengikut [panduan Kinora](../BRAND_DESIGN_SYSTEM.md).
    - Contoh kad ganjaran atau ikon lencana bintang.
 
 ---

@@ -1,6 +1,8 @@
-# 🏆 Slotify — Release Milestones & Execution Checklist
+# 🏆 Kinora — Release Milestones & Execution Checklist
 
-> **Gating Criteria & Release Milestones for Slotify (v1.0.0)**
+Milestones below retain the original release scope. The [Kinora identity](BRAND_DESIGN_SYSTEM.md) is a separate design target, not a change to past builds.
+
+> **Gating Criteria & Release Milestones for Kinora (v1.0.0)**
 
 ---
 

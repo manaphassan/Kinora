@@ -438,7 +438,7 @@ fun PreciseLocationPickerModal(
                                         text = ps.preciseTarget,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color.White
+                                        color = MaterialTheme.colorScheme.onPrimary
                                     )
                                 }
                             }
@@ -551,7 +551,7 @@ fun PreciseLocationPickerModal(
                                             text = step.label,
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = if (isSelected) Color.White else SlotifyColors.TextSecondary
+                                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else SlotifyColors.TextSecondary
                                         )
                                     }
                                 }
@@ -679,7 +679,7 @@ fun PreciseLocationPickerModal(
                             },
                             modifier = Modifier.size(48.dp),
                             containerColor = if (isGpsFetching) SlotifyColors.ActionAmber else SlotifyColors.KpmSkyBlue,
-                            contentColor = Color.White,
+                            contentColor = if (isGpsFetching) Color.White else MaterialTheme.colorScheme.onPrimary,
                             shape = CircleShape
                         ) {
                             if (isGpsFetching) {
@@ -800,7 +800,7 @@ fun PreciseLocationPickerModal(
                                     colors = ButtonDefaults.buttonColors(containerColor = SlotifyColors.KpmSkyBlue),
                                     modifier = Modifier.align(Alignment.CenterVertically)
                                 ) {
-                                    Text(ps.goButton, color = Color.White)
+                                    Text(ps.goButton)
                                 }
                             }
                             if (manualInputError != null) {
@@ -848,7 +848,7 @@ fun PreciseLocationPickerModal(
                                         text = name,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (isNear) Color.White else SlotifyColors.TextPrimary
+                                        color = if (isNear) MaterialTheme.colorScheme.onPrimary else SlotifyColors.TextPrimary
                                     )
                                 }
                             }
@@ -920,11 +920,10 @@ fun PreciseLocationPickerModal(
                                 Icon(
                                     Icons.Default.CheckCircle,
                                     contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                    tint = Color.White
+                                    modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(Modifier.width(6.dp))
-                                Text(ps.confirmLocationButton, color = Color.White, fontWeight = FontWeight.Bold)
+                                Text(ps.confirmLocationButton, fontWeight = FontWeight.Bold)
                             }
                         }
                     }

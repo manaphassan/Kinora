@@ -9,10 +9,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 
 private val LightColorScheme = lightColorScheme(
     primary = SlotifyColors.DefaultKpmSkyBlue,
-    onPrimary = SlotifyColors.LightHighlightLight,
-    secondary = SlotifyColors.DefaultActionAmber,
-    onSecondary = SlotifyColors.LightHighlightLight,
-    tertiary = SlotifyColors.DefaultSuccessMint,
+    onPrimary = SlotifyColors.LightCanvasBase,
+    primaryContainer = SlotifyColors.BrandOnDark,
+    onPrimaryContainer = SlotifyColors.DefaultKpmSkyBlue,
+    secondary = SlotifyColors.Apricot,
+    onSecondary = SlotifyColors.LightTextPrimary,
+    tertiary = SlotifyColors.DefaultStarGold,
+    onTertiary = SlotifyColors.LightTextPrimary,
     background = SlotifyColors.LightCanvasBase,
     surface = SlotifyColors.LightSurfaceCard,
     surfaceVariant = SlotifyColors.LightCanvasBase,
@@ -24,9 +27,14 @@ private val LightColorScheme = lightColorScheme(
 )
 
 private val DarkColorScheme = darkColorScheme(
-    primary = SlotifyColors.DefaultKpmSkyBlue,
-    onPrimary = SlotifyColors.DarkTextPrimary,
-    secondary = SlotifyColors.DefaultActionAmber,
+    primary = SlotifyColors.BrandOnDark,
+    onPrimary = SlotifyColors.DefaultKpmSkyBlue,
+    primaryContainer = SlotifyColors.SurfaceCardDark,
+    onPrimaryContainer = SlotifyColors.DarkTextPrimary,
+    secondary = SlotifyColors.Apricot,
+    onSecondary = SlotifyColors.LightTextPrimary,
+    tertiary = SlotifyColors.DefaultStarGold,
+    onTertiary = SlotifyColors.LightTextPrimary,
     background = SlotifyColors.CanvasBaseDark,
     surface = SlotifyColors.SurfaceCardDark,
     surfaceVariant = SlotifyColors.CanvasBaseDark,

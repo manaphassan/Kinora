@@ -299,7 +299,7 @@ fun SchoolBagPackDialog(
                     Text(
                         text = if (isAllChecked) ds.bagDonePackingButton else ds.bagSaveAndCloseButton,
                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                        color = Color.White
+                        color = if (isAllChecked) Color.White else MaterialTheme.colorScheme.onPrimary
                     )
                 }
             }

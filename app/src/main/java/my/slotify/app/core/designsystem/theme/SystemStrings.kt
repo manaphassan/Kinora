@@ -148,15 +148,15 @@ val BmSystemStrings = SystemStrings(
     widgetBookHint = ::bmBookHint,
 
     widgetFallbackChild = "Murid",
-    widgetFallbackCurrent = "⏳ Buka Slotify untuk maklumat",
+    widgetFallbackCurrent = "⏳ Buka Kinora untuk maklumat",
     widgetFallbackBooks = "📚 Buka app untuk semak beg",
     widgetFallbackAttire = "👕 Semak pakaian sekolah",
 
-    channelAttireName = "Slotify: Peringatan Uniform Sekolah",
+    channelAttireName = "Kinora: Peringatan Uniform Sekolah",
     channelAttireDesc = "Peringatan jadual uniform KPM dan buku sekolah harian",
-    channelTransitName = "Slotify: Transit & Logistik",
+    channelTransitName = "Kinora: Transit & Logistik",
     channelTransitDesc = "Peringatan drop beg transit dan jadual van sekolah",
-    channelFinanceName = "Slotify: Peringatan Yuran",
+    channelFinanceName = "Kinora: Peringatan Yuran",
     channelFinanceDesc = "Peringatan komitmen yuran bulanan dan belanja kantin",
 
     attireNotificationTitle = { child -> "Peringatan Uniform Esok: $child" },
@@ -213,15 +213,15 @@ val EnSystemStrings = SystemStrings(
     widgetBookHint = ::enBookHint,
 
     widgetFallbackChild = "Student",
-    widgetFallbackCurrent = "⏳ Open Slotify for details",
+    widgetFallbackCurrent = "⏳ Open Kinora for details",
     widgetFallbackBooks = "📚 Open the app to check the bag",
     widgetFallbackAttire = "👕 Check school attire",
 
-    channelAttireName = "Slotify: School Uniform Reminders",
+    channelAttireName = "Kinora: School Uniform Reminders",
     channelAttireDesc = "Daily KPM uniform and school book reminders",
-    channelTransitName = "Slotify: Transit & Logistics",
+    channelTransitName = "Kinora: Transit & Logistics",
     channelTransitDesc = "Transit bag drop and school van reminders",
-    channelFinanceName = "Slotify: Fee Reminders",
+    channelFinanceName = "Kinora: Fee Reminders",
     channelFinanceDesc = "Monthly fee commitments and canteen spending reminders",
 
     attireNotificationTitle = { child -> "Tomorrow's uniform: $child" },

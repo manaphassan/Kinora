@@ -94,7 +94,7 @@ val BmFinanceStrings = FinanceStrings(
 
     // Test notification card
     testNotificationDesc = "Uji notifikasi peringatan yuran & jadual",
-    feeReminderNotificationTitle = "Slotify: Peringatan Yuran Bulanan",
+    feeReminderNotificationTitle = "Kinora: Peringatan Yuran Bulanan",
     allFeesSettledNotification = "Semua yuran bulan ini telah dijelaskan. ✓",
     testNowButton = "Uji Sekarang",
 
@@ -152,7 +152,7 @@ val EnFinanceStrings = FinanceStrings(
 
     // Test notification card
     testNotificationDesc = "Test fee & schedule reminder notifications",
-    feeReminderNotificationTitle = "Slotify: Monthly Fee Reminder",
+    feeReminderNotificationTitle = "Kinora: Monthly Fee Reminder",
     allFeesSettledNotification = "All fees for this month have been settled. ✓",
     testNowButton = "Test Now",
 

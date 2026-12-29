@@ -1005,7 +1005,7 @@ fun LogisticsMapScreen(
                     containerColor = if (isRfPulseActive) SlotifyColors.KpmSkyBlue else SlotifyColors.SurfaceCard.copy(
                         alpha = 0.94f
                     ),
-                    contentColor = if (isRfPulseActive) Color.White else SlotifyColors.KpmSkyBlue,
+                    contentColor = if (isRfPulseActive) MaterialTheme.colorScheme.onPrimary else SlotifyColors.KpmSkyBlue,
                     shape = CircleShape
                 ) {
                     Text("📡", fontSize = 16.sp)
@@ -1143,14 +1143,12 @@ fun LogisticsMapScreen(
                                 Icon(
                                     Icons.Default.Navigation,
                                     contentDescription = null,
-                                    modifier = Modifier.size(14.dp),
-                                    tint = Color.White
+                                    modifier = Modifier.size(14.dp)
                                 )
                                 Spacer(Modifier.width(4.dp))
                                 Text(
                                     ls.directionsButton,
                                     fontSize = 11.sp,
-                                    color = Color.White,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -1306,14 +1304,12 @@ fun LogisticsMapScreen(
                                 Icon(
                                     Icons.Default.AddLocationAlt,
                                     contentDescription = null,
-                                    modifier = Modifier.size(14.dp),
-                                    tint = Color.White
+                                    modifier = Modifier.size(14.dp)
                                 )
                                 Spacer(Modifier.width(4.dp))
                                 Text(
                                     ls.savePoiButton,
                                     fontSize = 11.sp,
-                                    color = Color.White,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -1555,7 +1551,7 @@ fun LogisticsMapScreen(
                             Text(
                                 text = label,
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                color = if (isSelected) Color.White else SlotifyColors.TextPrimary
+                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else SlotifyColors.TextPrimary
                             )
                         }
                     }
@@ -1663,7 +1659,7 @@ fun LogisticsMapScreen(
                                             text = btnLabel,
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = if (isSelected) Color.White else SlotifyColors.TextPrimary
+                                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else SlotifyColors.TextPrimary
                                         )
                                     }
                                 }
@@ -1997,11 +1993,10 @@ fun LogisticsMapScreen(
                                     Icon(
                                         Icons.Default.AddLocationAlt,
                                         contentDescription = null,
-                                        modifier = Modifier.size(15.dp),
-                                        tint = Color.White
+                                        modifier = Modifier.size(15.dp)
                                     )
                                     Spacer(Modifier.width(4.dp))
-                                    Text(ls.addButton, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                    Text(ls.addButton, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -2632,7 +2627,7 @@ private fun PoiEditDialog(
                                 text = label,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = if (isSelected) Color.White else SlotifyColors.TextPrimary
+                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else SlotifyColors.TextPrimary
                             )
                         }
                     }

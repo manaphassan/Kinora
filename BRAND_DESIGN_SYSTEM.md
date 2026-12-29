@@ -1,159 +1,73 @@
-# 🎨 Slotify — Brand Identity & Visual Design System Guide
-> **Role:** Senior Art Director & Lead Product Designer  
-> **Brand Identity:** **Slotify** (*"Susun Waktu Anak, Tenang Sepanjang Hari" / "Slotify your day"*)  
-> **Aesthetic Philosophy:** *Tactile Soft UI (Neumorphism)* + *Casual Friendly Rounded Geometry*  
-> **Design Target:** Harmonious Dual-Experience for **Parents** (Calm, Trustworthy, Organized) & **Students** (Friendly, Tactile, Gamified)
+# Kinora brand guidelines
 
----
+**Family life, in sync.** · **Keluarga Seiring, Hidup Teratur.**
 
-```
-┌────────────────────────────────────────────────────────────────────────────┐
-│                    SLOTIFY 60 : 30 : 10 COLOR RATIO RULE                   │
-├────────────────────────────────────────────────────────────────────────────┤
-│                                                                            │
-│   ██████████████████████████████████████   60% DOMINANT BASE               │
-│   #F4F7FB (Soft Cloud Pearl)               • Background Canvas             │
-│   Light Neumorphic Base Canvas             • Breathing room & visual rest  │
-│                                                                            │
-│   ███████████████████                      30% STRUCTURAL SECONDARY        │
-│   #E8EFF8 (Neumorphic Card) / #0284C7      • Tactile Cards & Containers    │
-│   Deep Slate Typography & Structural Blue  • Tab Switchers & Timetable Grid│
-│                                                                            │
-│   ██████                                   10% ENERGETIC ACCENT            │
-│   #FF7A00 (Radiant Amber) & #10B981        • Primary CTAs ("Beg Dah Kemas")│
-│   Star Gold & Action Glow                  • Star Rewards ⭐ & Active Pulse│
-│                                                                            │
-└────────────────────────────────────────────────────────────────────────────┘
-```
+Kinora helps families see what comes next and who needs to do it. Start with the [brand story](BRAND_STORY.md). These guidelines define the new identity; [the Android implementation reference](MASTER_DOCUMENTATION.md#-3-design-system) records the existing theme.
 
----
+## Name and voice
 
-## 🧭 1. The 60 : 30 : 10 Color Architecture
+Write **Kinora** in both languages. Use the tagline in the reader’s language on introductions and campaign material. Leave it off task screens, reminders and small icons. Use one name across parent and child experiences.
 
-To prevent visual clutter while keeping the interface vibrant and joyful for kids, we adhere strictly to the **60:30:10 Rule**:
+For caregivers, lead with the time, child and action. For children, use a concrete verb and recognise effort. Never compare siblings. If a time is estimated, say so. “In sync” describes the family’s routine, not cloud synchronisation or live tracking.
 
-### 60% — Dominant Base (Canvas & Negative Space)
-- **Token:** `SlotifyColors.CanvasBase` (`#F4F7FB`)
-- **Dark Mode Alternative:** `SlotifyColors.CanvasBaseDark` (`#111622`)
-- **Purpose:**
-  - Provides a soft, glare-free pearl background.
-  - Allows subtle Neumorphic dual shadows (specular white highlights and soft slate drop shadows) to achieve photorealistic depth.
-  - Ensures prolonged screen time doesn't cause eye strain for parents reviewing schedules at night or kids checking their morning bags.
+| Moment | Bahasa Melayu | English |
+|---|---|---|
+| Next pickup | 12:30 · Jemput Aina di SK | 12:30 · Pick up Aina at SK |
+| Packing | Masukkan buku Sains ke dalam beg. | Pack your Science book. |
+| Done | Beg dah siap. Syabas, Aina! | Bag packed. Well done, Aina! |
+| Uncertain arrival | Anggaran tiba: 14:10 | Estimated arrival: 14:10 |
+| Missing timetable | Belum ada jadual untuk Aina. Tambah kelas pertama. | No timetable for Aina yet. Add her first class. |
 
-### 30% — Structural Secondary (Organization, Cards & Typography)
-- **Tokens:**
-  - `SlotifyColors.SurfaceCard` (`#E8EFF8`): Tactile card surfaces.
-  - `SlotifyColors.KpmSkyBlue` (`#0284C7`): Structural headers, day navigation tabs, subject badges.
-  - `SlotifyColors.TextPrimary` (`#0F172A`): Deep navy slate for high-contrast, effortless readability.
-  - `SlotifyColors.TextSecondary` (`#64748B`): Cool slate for timestamps, class names, and subtitles.
-- **Purpose:**
-  - Structures complex Malaysian dual-session timetables into clear, digestible chunks.
-  - Provides contrast boundaries between periods, school sessions, and transport steps.
+Use familiar Malaysian terms such as SK, SRA and tadika in local contexts. Explain abbreviations on first use for newcomers. Use fictional names in examples and screenshots.
 
-### 10% — Radiant Accent (Action, Motivation & Focus)
-- **Tokens:**
-  - `SlotifyColors.ActionAmber` (`#FF7A00` / `#F59E0B`): Star Coins `⭐`, Active Period Pulse, Primary Buttons (*"Beg Dah Siap!"*).
-  - `SlotifyColors.SuccessMint` (`#10B981`): Completed tasks, verified geofence arrival, safe transit status.
-- **Purpose:**
-  - Guides the child's eyes instantly to the next important task.
-  - Delivers dopamine triggers through glowing star coin badges and tactile reward claims.
+## Symbol and wordmark
 
----
+![Kinora logo in Deep Evergreen on Warm Ivory](brand/kinora-logo.svg)
 
-## 🧸 2. Visual Tone: "Casual, Warm & Tactile"
+Two dots represent people in a family. Their paths meet to form a **K**. The rounded ends carry through to the lettering.
 
-```
-     ☀️ Top-Left Virtual Specular Glow (#FFFFFF, 90% opacity)
-            ┌─────────────────────────────────────────┐
-            │   [ SQUIRCLE CARD — Corner Radius 20dp ]│
-            │   Surface: #E8EFF8                      │
-            │   • Friendly rounded geometry           │
-            │   • Soft tactile press response         │
-            └─────────────────────────────────────────┘
-     🌑 Bottom-Right Soft Slate Blur (#CBD5E1, 75% opacity)
-```
+- [Full logo](brand/kinora-logo.svg) — use this version with its Ivory background and built-in clear space for introductions.
+- [Symbol](brand/kinora-symbol.svg) — transparent background for compact placements.
+- [Wordmark](brand/kinora-wordmark.svg) — custom vector lettering on a transparent background. Do not retype it with the heading font.
 
-### 2.1 Geometry & Squircles
-- **No Sharp Corners:** All cards, chips, and buttons use **Squircle corner radii of `16dp` to `24dp`**.
-- **Soft Touch Physics:** Interactive cards bounce gently when tapped (spring animation with damping ratio `0.75f`), making the app feel like a physical, tactile educational toy.
+The full SVG embeds both parts so it can be used offline. When changing a standalone asset, update its matching group in the full logo too.
 
-### 2.2 Typography System
-| Level | Typeface Style | Size / Weight | Purpose |
-|---|---|---|---|
-| **Display / H1** | *Rounded Sans* (Nunito / Fredoka) | `26sp` Bold | Screen titles, Child nicknames, Star balance |
-| **Section / H2** | *Rounded Sans* | `18sp` SemiBold | Section headings ("Buku Kena Bawa", "Laluan Abah") |
-| **Slot Title** | *Inter Rounded* | `14sp` Bold | Subject names ("Bahasa Melayu", "Sains") |
-| **Timestamps / Data** | *Inter* (Tabular Figures) | `12sp` Medium | Time slots ("08:00 – 11:00"), Fee amounts |
-| **Micro Labels** | *Inter* | `10sp` Regular | Badges, driver names, subject room info |
+- Place the symbol left of the title-case wordmark. Leave at least the height of the lowercase **o** clear on every side.
+- Use Evergreen on Ivory, or Ivory on Evergreen. Use a solid single colour for monochrome reproduction. Never stretch, outline, add shadows or bake in the tagline.
+- Below 96 dp of available width, use the symbol alone. Check it at 24 dp. For Android adaptive icons, keep essential artwork in the central 66 × 66 dp of the 108 × 108 dp canvas and test circular and rounded-square masks.
 
----
+## Colour
 
-## 🎭 3. Dual-Audience Persona Design Strategy
+Use broad quiet surfaces, one clear primary action and small areas of colour for things that need attention. Use the foreground and background pairs below, not individual swatches in isolation.
 
-```mermaid
-graph LR
-    subgraph SLOTIFY_EXPERIENCE ["🟦 SLOTIFY HARMONIOUS EXPERIENCE"]
-        direction TB
-        P["👨 PARENT EXPERIENCE\n• Calm, uncluttered layout\n• Executive clarity: Van location & ETA\n• Quick WhatsApp template to teachers\n• Biometric/PIN protected fee hub"]
-        
-        K["🧒 STUDENT EXPERIENCE\n• Giant tactile emoji avatar tabs\n• Fun bag pack checklist with +5 ⭐\n• 'What do I wear tomorrow?' guide\n• Star coin piggy bank & toy reward shop"]
-    end
-```
+| Role | Background | Foreground |
+|---|---|---|
+| Light canvas | Warm Ivory `#FAF8F3` | Ink `#202D2A` |
+| Light card | White `#FFFFFF` | Ink `#202D2A` |
+| Primary action / next handoff | Deep Evergreen `#174C43` | Warm Ivory `#FAF8F3` |
+| Selection / dark primary action | Fresh Mint `#BDEBD5` | Deep Evergreen `#174C43` |
+| Preparation reminder | Soft Apricot `#FFB58A` | Ink `#202D2A` |
+| Star reward | Sunshine `#F5C84C` | Ink `#202D2A` |
+| Dark canvas | Ink `#202D2A` | Warm Ivory `#FAF8F3` |
+| Dark card | Deep Evergreen `#174C43` | Warm Ivory `#FAF8F3` |
 
-### 3.1 Parent Mode Highlights (Parent Dashboard)
-- **High Information Density with Calm Layout:** View Adam, Aisyah, and Danial on a single synchronized timeline without cognitive overload.
-- **Chained Pickup ETA:** See at a glance: *Pejabat ➔ Tadika Danial (10m) ➔ Taska Aisyah (8m) ➔ Rumah*.
-- **Quick Action Teacher Hub:** 1-tap WhatsApp message generator with polite pre-filled BM templates (*"Assalam cikgu, saya bapa kepada Adam..."*).
+Keep subject codes (BM, BI, MT, SN) visible on timetable badges. Use an icon and a label for status, including delays and cancellations. Add a contrasting outline or checkmark for selection; a pastel fill alone is insufficient. Check normal text at 4.5:1 and large text, focus indicators and meaningful graphics at 3:1 or better against adjacent colours.
 
-### 3.2 Student Mode Highlights (Adam, Aisyah, Danial)
-- **Bag Pack Helper Gamification:** Tapping each textbook item indents the card (`SUNKEN` tactile feedback). When all items are checked, a celebratory confetti and `+5 ⭐ Bintang` sound triggers.
-- **Tomorrow's Attire Visual:** Shows an illustrated mascot wearing tomorrow's exact outfit (e.g. Wednesday Scout uniform with beret, Friday white Baju Melayu with samping).
+## Type and layout
 
----
+Use **Plus Jakarta Sans** for new brand artwork and **Inter** for reading and interface text. Until a licensed heading font is bundled, use the app’s existing Space Grotesk headings and Inter body. Keep core text available offline.
 
-## 🎨 4. KPM Subject Badge Color Harmonization
+| Use | Size / line height | Weight |
+|---|---|---|
+| Screen title | 28 / 36 sp | Bold |
+| Next action or time | 20 / 28 sp | Semibold |
+| Body and lists | 16 / 24 sp | Regular |
+| Labels and metadata | 14 / 20 sp | Medium |
 
-While keeping the overall screen within the 60:30:10 ratio, subject codes use dedicated **soft pastel badges** (15% opacity tint container + saturated text) so they do not compete with the primary amber accent:
+Use a 4 dp spacing grid, 16 dp screen margins, 12 dp card gaps and 16 dp card corners. Prefer flat surfaces, spacing and borders to raised shadows. Allow long names and translated labels to wrap. Keep touch targets at least 48 × 48 dp.
 
-```
-┌──────────────┬───────────────────┬──────────────┬────────────────────────┐
-│ Subject Code │ Subject Name (BM) │ Accent Color │ Soft Tint Background   │
-├──────────────┼───────────────────┼──────────────┼────────────────────────┤
-│ BM           │ Bahasa Melayu     │ #0284C7      │ #E0F2FE (Sky Tint)     │
-│ BI           │ Bahasa Inggeris   │ #EF4444      │ #FEE2E2 (Rose Tint)    │
-│ MT           │ Matematik         │ #F59E0B      │ #FEF3C7 (Amber Tint)   │
-│ SN           │ Sains             │ #10B981      │ #D1FAE5 (Emerald Tint) │
-│ PI / BA      │ Pend. Islam / BA  │ #0D9488      │ #CCFBF1 (Teal Tint)    │
-│ SEJ          │ Sejarah           │ #EA580C      │ #FFEDD5 (Orange Tint)  │
-│ RBT          │ RBT               │ #B45309      │ #FEF3C7 (Warm Tint)    │
-│ KOKU         │ Unit Beruniform   │ #8B5CF6      │ #EDE9FE (Purple Tint)  │
-│ REHAT        │ Waktu Rehat       │ #F97316      │ #FFEDD5 (Peach Tint)   │
-└──────────────┴───────────────────┴──────────────┴────────────────────────┘
-```
+## One identity, two experiences
 
----
-
-## 📱 5. App Icon & Brand Lockup Concept
-
-```
- ┌─────────────────────────────────────────────────────────────┐
- │  SLOTIFY LAUNCHER ICON DESIGN (Android Adaptive Icon)       │
- │                                                             │
- │   ┌─────────────────────────────────────────────────────┐   │
- │   │  Outer Container: Soft Pearl Squircle (#F4F7FB)     │   │
- │   │                                                     │   │
- │   │      ☀️ Top-Left Specular Light                     │   │
- │   │     ┌────────────────────────────────────────┐      │   │
- │   │     │   🟦 SRA Morning Slot  (Sky Blue)      │      │   │
- │   │     ├────────────────────────────────────────┤      │   │
- │   │     │   🟧 Transit / Rehat   (Radiant Amber) │ 🌟   │   │
- │   │     ├────────────────────────────────────────┤      │   │
- │   │     │   🟩 SK Afternoon Slot (Emerald Mint)  │      │   │
- │   │     └────────────────────────────────────────┘      │   │
- │   │      🌑 Bottom-Right Soft Shadow                    │   │
- │   └─────────────────────────────────────────────────────┘   │
- └─────────────────────────────────────────────────────────────┘
-```
-
-- **Brand Wordmark:** **Slotify** in rounded lowercase/titlecase with an amber spark over the letter `i` (*Slotify*).
-- **Secondary Tagline:** *"Susun Waktu Anak, Tenang Sepanjang Hari"*.
+- **Caregiver:** On *Hari Ini*, show the next handoff first. If two children finish at once, show both names and locations. Keep details one tap away.
+- **Child:** Show one manageable task at a time. Pair simple illustrations of familiar objects, such as a schoolbag or uniform, with text. Reserve Sunshine for earned stars. Don’t use animation as the only confirmation.
+- **Before handoff:** Test both languages, large text, dark and light surfaces, reduced motion and screen-reader labels. Ask a caregiver who needs picking up next and a child what to pack. If either needs a colour key, revise the layout.

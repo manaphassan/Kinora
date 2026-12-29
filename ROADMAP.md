@@ -1,4 +1,6 @@
-# 🗺️ Slotify — Product Development Roadmap
+# 🗺️ Kinora — Product Development Roadmap
+
+Kinora bermula dengan rutin persekolahan keluarga di Malaysia. Nilai setiap cadangan baharu berdasarkan [cerita Kinora](BRAND_STORY.md): apakah yang tidak lagi perlu diingati oleh seorang penjaga sahaja?
 
 > **Target Release:** Q4 2026 – Q1 2027  
 > **Platform:** Android Native (Jetpack Compose)  
@@ -8,7 +10,7 @@
 
 ```mermaid
 gantt
-    title Pelan Pembangunan Slotify (Roadmap)
+    title Pelan Pembangunan Kinora (Roadmap)
     dateFormat  YYYY-MM-DD
     section Fasa 1: Teras & UI
     Scaffolding Projek & Enjin Neumorphic Compose    :done, 2026-09-21, 7d

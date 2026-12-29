@@ -188,12 +188,12 @@ fun TodayDashboardScreen(
                                         text = student.nickname,
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (isSelected) Color.White else SlotifyColors.TextPrimary
+                                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary else SlotifyColors.TextPrimary
                                     )
                                     Text(
                                         text = student.currentLevel,
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = if (isSelected) Color.White.copy(alpha = 0.8f) else SlotifyColors.TextSecondary
+                                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f) else SlotifyColors.TextSecondary
                                     )
                                 }
                             }
@@ -503,7 +503,7 @@ fun TodayDashboardScreen(
                                             text = label,
                                             fontSize = 10.5.sp,
                                             fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
-                                            color = if (isSel) Color.White else SlotifyColors.TextSecondary
+                                            color = if (isSel) MaterialTheme.colorScheme.onPrimary else SlotifyColors.TextSecondary
                                         )
                                     }
                                 }
@@ -839,8 +839,7 @@ fun TodayDashboardScreen(
                             ) {
                                 Text(
                                     text = strings.startFocus,
-                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                                    color = Color.White
+                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold)
                                 )
                             }
                         }
@@ -1367,7 +1366,7 @@ fun FocusTimerModalDialog(
                                 Text(
                                     text = ds.focusMinutesOption(mins),
                                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                                    color = if (isSel) Color.White else SlotifyColors.TextPrimary
+                                    color = if (isSel) MaterialTheme.colorScheme.onPrimary else SlotifyColors.TextPrimary
                                 )
                             }
                         }

@@ -6,6 +6,17 @@ import org.junit.Test
 
 /** Every in-app string must be filled in for both languages (the single localisation system). */
 class SlotifyStringsTest {
+    @Test
+    fun kinoraBrandIsConsistentAcrossLanguages() {
+        assertEquals("Keluarga Seiring, Hidup Teratur.", BmStrings.appTagline)
+        assertEquals("Family life, in sync.", EnStrings.appTagline)
+        for (table in listOf(BmStrings, EnStrings)) {
+            textFields(table).forEach { (key, value) ->
+                assertTrue(key, !value.contains("Slotify", ignoreCase = true))
+            }
+        }
+    }
+
 
     /** All String fields, recursing into the per-feature groups (e.g. `logisticsUi.mapLoading`). */
     private fun textFields(table: Any, prefix: String = ""): Map<String, String> =

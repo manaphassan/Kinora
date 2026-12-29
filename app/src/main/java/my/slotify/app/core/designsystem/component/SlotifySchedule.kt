@@ -210,17 +210,15 @@ fun HeroCard(
                 Text(
                     label,
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color.White.copy(alpha = 0.85f),
+                    color = SlotifyColors.LightCanvasBase,
                     modifier = Modifier.weight(1f)
                 )
                 if (chip != null) StatusChip(chip, chipStatus, onHero = true)
             }
             Text(
                 title,
-                style = MaterialTheme.typography.displayMedium,
-                color = Color.White,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                style = MaterialTheme.typography.headlineMedium,
+                color = SlotifyColors.LightCanvasBase
             )
             content()
         }

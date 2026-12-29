@@ -1,4 +1,14 @@
-# 🚀 Slotify v1.0.0 — Official Release Notes
+# Kinora — Nota keluaran / Release notes
+
+## Belum diterbitkan — Kinora untuk Android
+
+Nama dan simbol Kinora kini dipaparkan pada pelancar dan menu aplikasi. Tema cerah dan gelap menggunakan warna baharu, manakala tema Nord kekal tersedia. Widget serta notifikasi Bahasa Melayu dan Inggeris turut dikemas kini. ID aplikasi dan storan tempatan tidak berubah.
+
+## 2026-12-29 — Identiti Kinora (dokumentasi sahaja)
+
+Slotify kini dikenali sebagai **Kinora**. Nama baharu ini merangkumi rutin keluarga, bukan sekadar jadual waktu. Lihat [cerita Kinora](BRAND_STORY.md) dan [panduan jenama](BRAND_DESIGN_SYSTEM.md). Tiada keluaran Android baharu atau perubahan data dalam kemas kini ini.
+
+## Arkib: Slotify v1.0.0 — Official Release Notes
 
 > **Versi:** `1.0.0` (Build `1`)  
 > **Tarikh Keluaran:** 9 Oktober 2026  

@@ -65,29 +65,25 @@ object NordColors {
     }
 }
 
-/**
- * Slotify colour system (Bordeaux)
- * - Warm off-white canvas, white cards with a hairline outline
- * - One brand accent (Bordeaux, `KpmSkyBlue`/`Brand`); timetable states use [StatusColors]
- */
+/** Kinora colour system. Legacy KPM aliases keep existing screen call sites compatible. */
 object SlotifyColors {
     // Static base colors for Light Mode
-    val LightCanvasBase       = Color(0xFFF8F6F7) // Warm off-white background
+    val LightCanvasBase       = Color(0xFFFAF8F3) // Warm off-white background
     val LightSurfaceCard      = Color(0xFFFFFFFF) // White card
     val LightHighlightLight   = Color(0xFFFFFFFF) // Specular Light Glow (Top-Left)
-    val LightDarkShadow       = Color(0xFFEEE8EA) // Hairline outline
-    val LightTextPrimary      = Color(0xFF120A0A) // Text primary
-    val LightTextSecondary    = Color(0xFF75696D) // Text secondary
-    val LightBorderSubtle     = Color(0xFFEEE8EA) // 1dp outline / divider
+    val LightDarkShadow       = Color(0xFFD4E1DA) // Hairline outline
+    val LightTextPrimary      = Color(0xFF202D2A) // Text primary
+    val LightTextSecondary    = Color(0xFF475F58) // Text secondary
+    val LightBorderSubtle     = Color(0xFFD4E1DA) // 1dp outline / divider
 
     // Static base colors for Dark Mode
-    val CanvasBaseDark        = Color(0xFF141012) // Warm dark canvas
-    val SurfaceCardDark       = Color(0xFF1E191B) // Dark card
-    val LightHighlightDark    = Color(0xFF283244) // Specular top-left glow in dark
-    val DarkShadowDark        = Color(0xFF2E272A) // Hairline outline in dark
-    val DarkTextPrimary       = Color(0xFFF5EFF1) // Off-white
-    val DarkTextSecondary     = Color(0xFFA89CA0) // Warm grey
-    val DarkBorderSubtle      = Color(0xFF2E272A) // Dark outline / divider
+    val CanvasBaseDark        = Color(0xFF202D2A) // Ink canvas
+    val SurfaceCardDark       = Color(0xFF174C43) // Dark card
+    val LightHighlightDark    = Color(0xFF286055) // Specular top-left glow in dark
+    val DarkShadowDark        = Color(0xFF387566) // Hairline outline in dark
+    val DarkTextPrimary       = Color(0xFFFAF8F3) // Off-white
+    val DarkTextSecondary     = Color(0xFFC9DDD6) // Muted mint
+    val DarkBorderSubtle      = Color(0xFF387566) // Dark outline / divider
 
     // Static base colors for Nord Mode
     val CanvasBaseNord        = NordColors.Nord0
@@ -131,18 +127,18 @@ object SlotifyColors {
         }
 
     // Default static colors (for static theme scheme initialization)
-    val DefaultKpmSkyBlue     = Color(0xFF9A1F3F) // Brand Bordeaux (token name kept for call sites)
-    val BrandBordeauxDark     = Color(0xFF7C1D33)
-    val BrandOnDark           = Color(0xFFC94A68) // Brand accent on dark surfaces
-    val SelectedPink          = Color(0xFFF3C4D0)
-    val SurfacePink           = Color(0xFFFBE7EC)
+    val DefaultKpmSkyBlue     = Color(0xFF174C43) // Deep Evergreen
+    val EvergreenShadow     = Color(0xFF10382F)
+    val BrandOnDark           = Color(0xFFBDEBD5) // Brand accent on dark surfaces
+    val Apricot               = Color(0xFFFFB58A)
+    val SurfaceMint           = Color(0xFFE5F5ED)
     val DefaultActionAmber    = Color(0xFFD97706)
-    val DefaultStarGold       = Color(0xFFF59E0B)
+    val DefaultStarGold       = Color(0xFFF5C84C)
     val DefaultSuccessMint    = Color(0xFF059669)
     val DefaultKokuPurple     = Color(0xFF7C3AED)
 
     // Dynamic 30% Structural Secondary
-    /** The single brand accent (Bordeaux). Name kept from the KPM-blue era to avoid churn. */
+    /** The single brand accent. Name kept from the KPM-blue era to avoid churn. */
     val KpmSkyBlue: Color
         @Composable get() = when (LocalAppThemeMode.current) {
             AppThemeMode.NORD -> NordColors.Nord8
@@ -180,8 +176,8 @@ object SlotifyColors {
     val TextTertiary: Color
         @Composable get() = when (LocalAppThemeMode.current) {
             AppThemeMode.NORD  -> NordColors.Nord4  // #D8DEE9 — contrast ~8.5:1 on Nord0 (WCAG AAA ✓)
-            AppThemeMode.DARK  -> Color(0xFF6B7280)
-            AppThemeMode.LIGHT -> Color(0xFF9CA3AF)
+            AppThemeMode.DARK  -> Color(0xFFC9DDD6)
+            AppThemeMode.LIGHT -> Color(0xFF475F58)
         }
 
     val BorderSubtle: Color
@@ -201,7 +197,7 @@ object SlotifyColors {
     val MathAmber: Color
         @Composable get() = when (LocalAppThemeMode.current) {
             AppThemeMode.NORD -> NordColors.Nord13
-            else -> DefaultStarGold
+            else -> SubjectMt
         }
 
     val StarGold: Color
@@ -319,9 +315,9 @@ data class StatusColors(val container: Color, val accent: Color, val onContainer
 
 private fun lightStatus(status: SlotStatus): StatusColors = when (status) {
     SlotStatus.COMPLETED    -> StatusColors(Color(0xFFEAF4EC), Color(0xFF3E8E5A), Color(0xFF2E6B44))
-    SlotStatus.NOW          -> StatusColors(Color(0xFFFBE7EC), Color(0xFF9A1F3F), Color(0xFF7C1D33))
-    SlotStatus.NEXT         -> StatusColors(Color(0xFFF3EFEF), Color(0xFF9A1F3F), Color(0xFF5E5458))
-    SlotStatus.UPCOMING     -> StatusColors(Color(0xFFF3EFEF), Color(0xFF9C9296), Color(0xFF5E5458))
+    SlotStatus.NOW          -> StatusColors(SlotifyColors.BrandOnDark, SlotifyColors.DefaultKpmSkyBlue, SlotifyColors.EvergreenShadow)
+    SlotStatus.NEXT         -> StatusColors(SlotifyColors.SurfaceMint, SlotifyColors.DefaultKpmSkyBlue, SlotifyColors.LightTextPrimary)
+    SlotStatus.UPCOMING     -> StatusColors(Color(0xFFEAF2ED), Color(0xFF61796F), Color(0xFF405951))
     SlotStatus.BREAK        -> StatusColors(Color(0xFFF8EEDC), Color(0xFFB7843B), Color(0xFF7A5520))
     SlotStatus.EXAM         -> StatusColors(Color(0xFFF0EAF8), Color(0xFF7C4DBA), Color(0xFF5B3590))
     SlotStatus.CANCELLED    -> StatusColors(Color(0xFFFDE8E8), Color(0xFFC0392B), Color(0xFF962D22))
@@ -329,7 +325,7 @@ private fun lightStatus(status: SlotStatus): StatusColors = when (status) {
     SlotStatus.MAKEUP       -> StatusColors(Color(0xFFE8EFFA), Color(0xFF3A6EA5), Color(0xFF2A527D))
     SlotStatus.ON_TIME      -> StatusColors(Color(0xFFEAF4EC), Color(0xFF3E8E5A), Color(0xFF2E6B44))
     SlotStatus.DELAYED      -> StatusColors(Color(0xFFFFF1D6), Color(0xFFC77D12), Color(0xFF8C560B))
-    SlotStatus.OFFLINE      -> StatusColors(Color(0xFFF3EFEF), Color(0xFF9C9296), Color(0xFF5E5458))
+    SlotStatus.OFFLINE      -> StatusColors(Color(0xFFEAF2ED), Color(0xFF61796F), Color(0xFF405951))
 }
 
 @Composable
@@ -337,9 +333,10 @@ fun statusColors(status: SlotStatus): StatusColors {
     val light = lightStatus(status)
     return if (LocalThemeIsDark.current) {
         // Dark themes: tint the dark card with the accent instead of a pastel fill.
+        val accent = if (status == SlotStatus.NOW || status == SlotStatus.NEXT) SlotifyColors.Brand else light.accent
         StatusColors(
-            container = light.accent.copy(alpha = 0.16f).compositeOver(SlotifyColors.SurfaceCard),
-            accent = light.accent,
+            container = accent.copy(alpha = 0.16f).compositeOver(SlotifyColors.SurfaceCard),
+            accent = accent,
             onContainer = SlotifyColors.TextPrimary
         )
     } else light

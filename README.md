@@ -1,16 +1,19 @@
-# 🟦 Slotify — Aplikasi Pengurusan Waktu & Logistik Persekolahan Anak Malaysia
+# Kinora — Teman keluarga untuk hari persekolahan
 
 <div align="center">
 
-**"Susun Waktu Anak, Tenang Sepanjang Hari."**  
-*“Slotify your day. Plan smarter, slot better.”*
+![Kinora](brand/kinora-logo.svg)
+
+**Keluarga Seiring, Hidup Teratur.**
+
+*Family life, in sync.*
 
 [![Platform: Android](https://img.shields.io/badge/Platform-Android%20Native%20(API%2026%2B)-3DDC84.svg?logo=android&logoColor=white)](https://developer.android.com/)
 [![Language: Kotlin](https://img.shields.io/badge/Language-Kotlin%202.4-7F52FF.svg?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
-[![UI: Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose%20%7C%20Bordeaux-9A1F3F.svg?logo=jetpackcompose&logoColor=white)](https://developer.android.com/jetpack/compose)
+[![UI: Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-174C43.svg?logo=jetpackcompose&logoColor=white)](https://developer.android.com/jetpack/compose)
 [![Database: Room](https://img.shields.io/badge/Storage-Room%20DB%20(Local--First)-F43F5E.svg)](https://developer.android.com/training/data-storage/room)
 [![Map: OpenStreetMap](https://img.shields.io/badge/Maps-OpenStreetMap%20(OSRM)-7EBC6F.svg?logo=openstreetmap&logoColor=white)](https://www.openstreetmap.org/)
-[![Design: Status cards](https://img.shields.io/badge/Design-Hero%20%2B%20Status%20Cards-9A1F3F.svg)]()
+[![Design: Status cards](https://img.shields.io/badge/Design-Hero%20%2B%20Status%20Cards-174C43.svg)]()
 [![Version](https://img.shields.io/badge/Version-v1.1.0-blue.svg)]() [![Android CI](https://github.com/manaphassan/Slotify/actions/workflows/android.yml/badge.svg)](https://github.com/manaphassan/Slotify/actions/workflows/android.yml)
 
 </div>
@@ -19,39 +22,17 @@
 
 ## 📖 Pengenalan (Overview)
 
-**Slotify** ialah aplikasi mudah alih Android Native berasaskan reka bentuk **tenang bertema Bordeaux** (kad utama + kad status jadual) yang direka khas untuk memudahkan urusan harian ibu bapa serta murid sekolah rendah di Malaysia (**Sekolah Kebangsaan - SK**, **Sekolah Rendah Agama - SRA/SRAI**, dan **Tadika / PASTI**).
+**Kinora** membantu ibu bapa, penjaga dan anak-anak di Malaysia merancang hari persekolahan bersama. Semak jadual pagi dan petang, atur waktu menghantar dan menjemput anak, kemudian sediakan pakaian dan buku untuk esok. Aplikasi Android ini menyokong SK, SRA/SRAI dan tadika termasuk PASTI.
 
-Aplikasi ini bertindak sebagai **Pusat Logistik & Waktu Sehenti Keluarga**, menyelesaikan kekusutan harian seperti dwi-sesi pagi/petang, senarai semak beg sekolah, panduan baju seragam mingguan, pengesanan dua aliran van sekolah, serta pemupukan motivasi anak melalui tabung ganjaran bintang.
+**Kinora** helps Malaysian families plan school days together, from the first drop-off to packing tomorrow’s bag.
 
----
+## Identiti Kinora
 
-## 🎨 Seni Reka & Peraturan Warna 60 : 30 : 10
+*Kin* bermaksud keluarga. Bunyi *-ora* mengingatkan kita kepada suasana rumah apabila setiap orang tahu apa yang perlu dilakukan seterusnya.
 
-Slotify dibina dengan mematuhi prinsip reka bentuk visual profesional **60 : 30 : 10** bagi mewujudkan antaramuka yang **santai (*casual*), mesra (*friendly*), dan taktil** untuk ibu bapa dan murid:
+[Cerita Kinora / Our story](BRAND_STORY.md) · [Panduan jenama / Brand guidelines](BRAND_DESIGN_SYSTEM.md)
 
-```
-┌────────────────────────────────────────────────────────────────────────────┐
-│                    SLOTIFY 60 : 30 : 10 COLOR ARCHITECTURE                 │
-├────────────────────────────────────────────────────────────────────────────┤
-│                                                                            │
-│   ██████████████████████████████████████   60% KANVAS UTAMA (DOMINANT)     │
-│   #F8F6F7 (Warm Off-White)                 • Kanvas Latar & Ruang Rehat    │
-│   Minimal Flat Base Canvas                 • Menghilangkan keletihan mata  │
-│                                                                            │
-│   ███████████████████                      30% STRUKTUR KAD & TEKS         │
-│   #FFFFFF (Kad Putih) / #9A1F3F            • Kad Bergaris, Bar Navigasi    │
-│   Deep Navy Slate & Biru Struktur KPM      • Tipografi Jelas & Grid Jadual │
-│                                                                            │
-│   ██████                                   10% AKSEN TINDAKAN & BINTANG    │
-│   #FF7A00 (Radiant Tangerine) & #10B981    • Butang Tindakan ("Beg Siap")  │
-│   Star Gold ⭐ & Animasi Denyutan Sesi     • Ganjaran Dopamin & Motivasi   │
-│                                                                            │
-└────────────────────────────────────────────────────────────────────────────┘
-```
-
-- **Geometri Squircle (Sudut `18dp – 24dp`):** Tiada bucu tajam yang kaku; mesra sentuhan kanak-kanak.
-- **Fizik Sentuhan Pegas (*Spring Haptics*):** Butang memampat ke dalam (`SUNKEN`) dengan keanjalan pegas lembut apabila ditekan.
-- **Harmonisasi Subjek KPM:** Kod subjek (`BM`, `MT`, `SN`, `PI`, `BA`, `SEJ`) menggunakan bekas pastel lembut (*15% tint opacity*) agar harmoni dengan aksen utama.
+> **Nota peralihan:** Kinora ialah nama baharu Slotify. Nama aplikasi, ikon pelancar dan tema Android kini menggunakan identiti Kinora. URL repositori, ID aplikasi `my.slotify.app` dan arahan binaan kekal sama. Lihat [rujukan teknikal](MASTER_DOCUMENTATION.md#-3-design-system) untuk tema semasa.
 
 ---
 
@@ -59,7 +40,7 @@ Slotify dibina dengan mematuhi prinsip reka bentuk visual profesional **60 : 30 
 
 ```mermaid
 graph TD
-    A["🟦 SLOTIFY CORE HUB"]
+    A["Kinora"]
     A --> B["📅 Jadual Waktu Dwi-Sesi\n(Pagi SRA + Petang SK & Putaran Sesi)"]
     A --> C["🎒 Pembantu Beg Sekolah\n(Buku Kena Bawa +5 ⭐ Bintang)"]
     A --> D["👕 Panduan Pakaian Mingguan\n(Rasmi, Sukan, Koku, Baju Melayu)"]
@@ -112,10 +93,10 @@ graph TD
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
-│                   SLOTIFY ANDROID ARCHITECTURE                   │
+│                   KINORA ANDROID  ARCHITECTURE                   │
 ├──────────────────────────────────────────────────────────────────┤
 │  📱 Presentation Layer : Jetpack Compose + Navigation Compose    │
-│  🎨 Design System      : Bordeaux tokens + hero & status cards  │
+│  🎨 Design System      : Kinora tokens + hero & status cards    │
 │  🧠 State & Logic      : ViewModels (StateFlow) + Repositories   │
 │  💾 Data Storage       : Room 2.8 (v8) + DataStore (Local-First) │
 │  🗺️ Map & Routing      : OpenStreetMap (OSMDroid + OSRM Engine)  │
@@ -132,9 +113,9 @@ slotify/
 ├── app/                               # Modul Utama Android
 │   ├── src/main/java/my/slotify/app/
 │   │   ├── SlotifyApplication.kt      # Inisialisasi Pangkalan Data & Seeder
-│   │   ├── MainActivity.kt            # Navigasi Bawah Neumorphic & Aliran Skrin
+│   │   ├── MainActivity.kt            # Navigasi Bawah & Aliran Skrin
 │   │   ├── core/
-│   │   │   ├── designsystem/theme/    # NeumorphicModifier, Color (60:30:10), Theme
+│   │   │   ├── designsystem/theme/    # Warna, tipografi dan tema Android
 │   │   │   ├── model/                 # Kamus Subjek KPM (SubjectMeta.kt)
 │   │   │   ├── database/              # Room Entities, DAO, Database & Seeder
 │   │   │   └── routing/               # Enjin Laluan OSRM OpenStreetMap
@@ -146,7 +127,8 @@ slotify/
 │   │       └── finance/               # Skrin Duit Poket & Peringatan Yuran
 │   └── src/main/res/                  # Sumber Dwisistem Bahasa (values/ & values-en/)
 ├── drop/                              # 📥 Folder Drop: Letak nota, foto slip jadual & idea
-├── BRAND_DESIGN_SYSTEM.md             # Panduan Lengkap Identiti Jenama & Warna 60:30:10
+├── BRAND_DESIGN_SYSTEM.md             # Panduan identiti visual dan bahasa Kinora
+├── BRAND_STORY.md                     # Cerita Kinora (BM/EN)
 ├── MASTER_DOCUMENTATION.md            # Dokumentasi Teknikal & Seni Bina Penuh
 ├── ROADMAP.md                         # Pelan Hala Tuju Pembangunan (Carta Gantt)
 ├── MILESTONES.md                      # Senarai Semak & Kriteria Keluaran
@@ -188,6 +170,8 @@ Folder [`/drop`](drop/) disediakan khas untuk anda mencampakkan sebarang bahan m
 
 ## 📚 Pautan Dokumentasi Tambahan
 - 📘 [Dokumentasi Teknikal Induk (MASTER_DOCUMENTATION.md)](MASTER_DOCUMENTATION.md)
+- [Cerita Kinora](BRAND_STORY.md)
+- [Nota keluaran](RELEASE_NOTES.md)
 - 🎨 [Sistem Reka Bentuk Penjenamaan (BRAND_DESIGN_SYSTEM.md)](BRAND_DESIGN_SYSTEM.md)
 - 🗺️ [Pelan Hala Tuju Produk (ROADMAP.md)](ROADMAP.md)
 - 🏆 [Kriteria Keluaran & Milestone (MILESTONES.md)](MILESTONES.md)

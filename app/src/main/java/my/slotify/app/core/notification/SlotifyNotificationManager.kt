@@ -78,7 +78,7 @@ object SlotifyNotificationManager {
         try {
             manager.notify(id, notification)
         } catch (e: SecurityException) {
-            Log.w("SlotifyNotification", "Notification permission revoked", e)
+            Log.w("KinoraNotification", "Notification permission revoked", e)
         }
     }
 
@@ -96,7 +96,7 @@ object SlotifyNotificationManager {
         val pendingIntent = getLaunchPendingIntent(context)
 
         val builder = NotificationCompat.Builder(context, CHANNEL_FINANCE)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(my.slotify.app.R.drawable.kinora_symbol)
             .setContentTitle(title)
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
@@ -115,7 +115,7 @@ object SlotifyNotificationManager {
         val body = s.attireNotificationBody(attire, books)
 
         val builder = NotificationCompat.Builder(context, CHANNEL_ATTIRE)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(my.slotify.app.R.drawable.kinora_symbol)
             .setContentTitle(title)
             .setContentText(s.attireNotificationShort(attire))
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -133,7 +133,7 @@ object SlotifyNotificationManager {
         val title = s.transitNotificationTitle(childName)
 
         val builder = NotificationCompat.Builder(context, CHANNEL_TRANSIT)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(my.slotify.app.R.drawable.kinora_symbol)
             .setContentTitle(title)
             .setContentText(transitMsg)
             .setStyle(NotificationCompat.BigTextStyle().bigText(transitMsg))
@@ -172,7 +172,7 @@ object SlotifyNotificationManager {
         val notificationId = 3000 + (locationName.hashCode() and 0x7FFF) % 1000
 
         val builder = NotificationCompat.Builder(context, CHANNEL_TRANSIT)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(my.slotify.app.R.drawable.kinora_symbol)
             .setContentTitle(title)
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))

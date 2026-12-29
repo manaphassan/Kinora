@@ -1,6 +1,7 @@
 package my.slotify.app
 
 import android.Manifest
+import my.slotify.app.core.designsystem.component.KinoraLogo
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -353,12 +354,7 @@ fun SlotifyTopBar(
                 Icon(Icons.Default.Menu, contentDescription = strings.openMenu, tint = SlotifyColors.TextPrimary)
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = SlotifyColors.Brand,
-                    maxLines = 1
-                )
+                KinoraLogo(112.dp)
                 Text(
                     text = selectedStudent?.let { "${it.avatarEmoji} ${it.nickname} • ${it.currentLevel}" }
                         ?: strings.appTagline,
@@ -465,16 +461,11 @@ fun SlotifyDrawerSheet(
                 // Drawer Brand Header
                 Box(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                     Column {
-                        Text(
-                            text = "Slotify",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = SlotifyColors.KpmSkyBlue
-                        )
+                        KinoraLogo(144.dp)
                         Spacer(Modifier.height(2.dp))
                         Text(
                             text = strings.appTagline,
-                            fontSize = 10.sp,
+                            style = MaterialTheme.typography.labelMedium,
                             color = SlotifyColors.TextSecondary
                         )
                     }
@@ -511,7 +502,7 @@ fun SlotifyDrawerSheet(
                                     text = s.nickname,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isSelected) Color.White else SlotifyColors.TextPrimary
+                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else SlotifyColors.TextPrimary
                                 )
                             }
                         }
@@ -546,7 +537,7 @@ fun SlotifyDrawerSheet(
                             text = "🇲🇾 Melayu",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (appLanguage == AppLanguage.BM) Color.White else SlotifyColors.TextPrimary
+                            color = if (appLanguage == AppLanguage.BM) MaterialTheme.colorScheme.onPrimary else SlotifyColors.TextPrimary
                         )
                     }
 
@@ -563,7 +554,7 @@ fun SlotifyDrawerSheet(
                             text = "🇬🇧 English",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (appLanguage == AppLanguage.EN) Color.White else SlotifyColors.TextPrimary
+                            color = if (appLanguage == AppLanguage.EN) MaterialTheme.colorScheme.onPrimary else SlotifyColors.TextPrimary
                         )
                     }
                 }
@@ -665,7 +656,7 @@ fun SlotifyDrawerSheet(
                 HorizontalDivider(color = SlotifyColors.BorderSubtle, thickness = 0.8.dp)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Slotify v${BuildConfig.VERSION_NAME}",
+                    text = stringResource(R.string.app_name) + " v${BuildConfig.VERSION_NAME}",
                     fontSize = 10.sp,
                     color = SlotifyColors.TextTertiary
                 )

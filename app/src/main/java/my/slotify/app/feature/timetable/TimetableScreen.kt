@@ -273,7 +273,8 @@ fun TimetableScreen(
                         ) {
                             items(days) { (dayName, dayIndex) ->
                                 val isSelected = selectedDay == dayIndex
-                                val fg = if (isSelected) Color.White else SlotifyColors.TextPrimary
+                                val fg =
+                                    if (isSelected) MaterialTheme.colorScheme.onPrimary else SlotifyColors.TextPrimary
                                 Column(
                                     modifier = Modifier
                                         .defaultMinSize(minWidth = 56.dp, minHeight = 48.dp)
@@ -289,7 +290,7 @@ fun TimetableScreen(
                                             Spacer(Modifier.width(4.dp))
                                             Box(
                                                 Modifier.size(5.dp).background(
-                                                    if (isSelected) Color.White else SlotifyColors.Brand,
+                                                    if (isSelected) MaterialTheme.colorScheme.onPrimary else SlotifyColors.Brand,
                                                     CircleShape
                                                 )
                                             )
@@ -298,7 +299,7 @@ fun TimetableScreen(
                                     Text(
                                         "${dateOf(dayIndex).dayOfMonth}",
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = if (isSelected) Color.White.copy(alpha = 0.85f) else SlotifyColors.TextSecondary
+                                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f) else SlotifyColors.TextSecondary
                                     )
                                 }
                             }
@@ -477,7 +478,7 @@ private fun AddSlotDialog(
                                 dayName,
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal,
-                                color = if (isSel) Color.White else SlotifyColors.TextPrimary
+                                color = if (isSel) MaterialTheme.colorScheme.onPrimary else SlotifyColors.TextPrimary
                             )
                         }
                     }
@@ -708,12 +709,11 @@ private fun AddSlotDialog(
                     colors = ButtonDefaults.buttonColors(containerColor = SlotifyColors.KpmSkyBlue),
                     shape = SlotifyShapes.Medium
                 ) {
-                    Icon(Icons.Default.Check, contentDescription = null, tint = Color.White)
+                    Icon(Icons.Default.Check, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text(
                         ts.saveSlotButton,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = Color.White
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                     )
                 }
             }
@@ -741,7 +741,7 @@ private fun ViewModeTab(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (isSelected) Color.White else SlotifyColors.TextSecondary,
+                tint = if (isSelected) MaterialTheme.colorScheme.onPrimary else SlotifyColors.TextSecondary,
                 modifier = Modifier.size(14.dp)
             )
             Spacer(Modifier.width(4.dp))
@@ -749,7 +749,7 @@ private fun ViewModeTab(
                 text = title,
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                color = if (isSelected) Color.White else SlotifyColors.TextPrimary
+                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else SlotifyColors.TextPrimary
             )
         }
     }
