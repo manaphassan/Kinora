@@ -1,19 +1,14 @@
 package my.slotify.app.feature.dashboard
 
-import my.slotify.app.core.designsystem.theme.strings
-import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.selection.toggleable
 import android.content.Context
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
@@ -21,23 +16,25 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.core.content.edit
 import my.slotify.app.core.database.StudentEntity
 import my.slotify.app.core.database.TimetableSlotEntity
 import my.slotify.app.core.designsystem.theme.DashboardStrings
 import my.slotify.app.core.designsystem.theme.SlotifyColors
+import my.slotify.app.core.designsystem.theme.strings
 import my.slotify.app.core.profile.FamilyProfileData
 import my.slotify.app.core.rewards.StarRewards
 import java.time.LocalDate
-import androidx.core.content.edit
 
 data class BagItem(
     val id: String,
@@ -67,7 +64,7 @@ object SchoolBagHelper {
         ds: DashboardStrings
     ): List<BagItem> {
         val subjectItems = slots
-            .filter { !it.isRehat }
+            .filter { !it.isRehat && (it.requiresTextbook || it.requiresWorkbook) }
             .distinctBy { it.subjectCode }
             .map { slot ->
                 BagItem(
@@ -112,13 +109,8 @@ fun SchoolBagPackDialog(
     val checkedCount = checkedStates.values.count { it }
     val isAllChecked = checkedCount == totalCount && totalCount > 0
 
-    val surfaceCardColor = SlotifyColors.SurfaceCard
-    val successColor = SlotifyColors.SuccessMint
-    val skyBlueColor = SlotifyColors.KpmSkyBlue
-    val starColor = SlotifyColors.StarGold
-    val textPrimaryColor = SlotifyColors.TextPrimary
-    val textSecondaryColor = SlotifyColors.TextSecondary
-    val canvasBaseColor = SlotifyColors.CanvasBase
+    val colors = MaterialTheme.colorScheme
+    val type = MaterialTheme.typography
 
     LaunchedEffect(isAllChecked) {
         if (isAllChecked && !alreadyPacked) onAllPacked()
@@ -126,181 +118,119 @@ fun SchoolBagPackDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .wrapContentHeight(),
-            shape = RoundedCornerShape(20.dp),
-            color = surfaceCardColor,
-            shadowElevation = 8.dp
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            color = colors.surface,
+            contentColor = colors.onSurface
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(14.dp)
-            ) {
-                // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                                .background(skyBlueColor.copy(alpha = 0.15f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text("🎒", fontSize = 18.sp)
-                        }
-                        Spacer(Modifier.width(8.dp))
-                        Column {
-                            Text(
-                                text = strings.bagDialogTitle,
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                color = textPrimaryColor
-                            )
-                            Text(
-                                text = "${student.avatarEmoji} ${student.fullName}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = skyBlueColor
-                            )
-                        }
-                    }
-
-                    IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Default.Close, contentDescription = strings.close, tint = textSecondaryColor)
-                    }
-                }
-
-                Spacer(Modifier.height(10.dp))
-
-                // Progress Bar
-                LinearProgressIndicator(
-                    progress = { if (totalCount > 0) checkedCount.toFloat() / totalCount else 0f },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(7.dp)
-                        .clip(RoundedCornerShape(4.dp)),
-                    color = if (isAllChecked) successColor else skyBlueColor,
-                    trackColor = canvasBaseColor
-                )
-
-                Spacer(Modifier.height(6.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = strings.bagItemsProgress(checkedCount, totalCount),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = textSecondaryColor
-                    )
-                    if (isAllChecked) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                Icons.Default.Star,
-                                contentDescription = null,
-                                tint = starColor,
-                                modifier = Modifier.size(13.dp)
-                            )
-                            Spacer(Modifier.width(2.dp))
-                            Text(
-                                text = strings.bagStarsEarned(StarRewards.BAG_PACKED_STARS),
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                color = starColor
-                            )
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(10.dp))
-
-                // Checklist Items
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 220.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    modifier = Modifier.weight(1f, fill = false),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    itemsIndexed(bagItems, key = { _, item -> item.id }) { _, item ->
+                    item {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            PreparationIllustration(
+                                isBag = true,
+                                modifier = Modifier
+                                    .size(56.dp)
+                                    .background(SlotifyColors.LightCanvasBase, RoundedCornerShape(16.dp))
+                                    .padding(4.dp)
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    text = strings.bagDialogTitle,
+                                    modifier = Modifier.semantics { heading() },
+                                    style = type.headlineMedium
+                                )
+                                Text(student.fullName, style = type.bodyLarge)
+                            }
+                            IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
+                                Icon(Icons.Default.Close, contentDescription = strings.close)
+                            }
+                        }
+                    }
+                    item {
+                        Text(
+                            text = strings.bagItemsProgress(checkedCount, totalCount),
+                            style = type.labelMedium
+                        )
+                        LinearProgressIndicator(
+                            progress = { if (totalCount > 0) checkedCount.toFloat() / totalCount else 0f },
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                            color = colors.primary,
+                            trackColor = colors.surfaceVariant
+                        )
+                    }
+                    items(bagItems, key = { it.id }) { item ->
                         val isChecked = checkedStates[item.id] == true
+                        val ink = if (isChecked) SlotifyColors.DefaultKpmSkyBlue else colors.onSurface
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(if (isChecked) successColor.copy(alpha = 0.1f) else canvasBaseColor)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(if (isChecked) SlotifyColors.BrandOnDark else colors.surfaceVariant)
                                 .toggleable(value = isChecked, role = Role.Checkbox) { checked ->
                                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                     checkedStates[item.id] = checked
                                 }
-                                .padding(horizontal = 10.dp, vertical = 7.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                                .heightIn(min = 48.dp)
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(22.dp)
-                                    .clip(CircleShape)
-                                    .background(if (isChecked) successColor else Color.Transparent)
-                                    .border(
-                                        width = 1.8.dp,
-                                        color = if (isChecked) successColor else textSecondaryColor.copy(alpha = 0.5f),
-                                        shape = CircleShape
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                if (isChecked) {
-                                    Icon(
-                                        Icons.Default.Check,
-                                        contentDescription = null,
-                                        tint = Color.White,
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                }
-                            }
-
-                            Spacer(Modifier.width(10.dp))
-
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = item.title,
-                                    style = MaterialTheme.typography.bodyMedium.copy(
-                                        fontWeight = if (isChecked) FontWeight.Normal else FontWeight.SemiBold,
-                                        textDecoration = if (isChecked) TextDecoration.LineThrough else TextDecoration.None
-                                    ),
-                                    color = if (isChecked) textSecondaryColor else textPrimaryColor
+                            Checkbox(
+                                checked = isChecked,
+                                onCheckedChange = null,
+                                colors = CheckboxDefaults.colors(
+                                    checkedColor = SlotifyColors.DefaultKpmSkyBlue,
+                                    checkmarkColor = SlotifyColors.LightCanvasBase,
+                                    uncheckedColor = colors.onSurfaceVariant
                                 )
+                            )
+                            Column(Modifier.weight(1f)) {
+                                Text(item.title, style = type.bodyLarge, color = ink)
                                 Text(
                                     text = item.category,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = textSecondaryColor.copy(alpha = 0.7f)
+                                    style = type.labelMedium,
+                                    color = if (isChecked) ink else colors.onSurfaceVariant
                                 )
                             }
                         }
                     }
                 }
 
-                Spacer(Modifier.height(12.dp))
+                if (isAllChecked) {
+                    Row(
+                        modifier = Modifier
+                            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
+                            .background(SlotifyColors.DefaultStarGold, RoundedCornerShape(12.dp))
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            Icons.Default.Star,
+                            contentDescription = null,
+                            tint = SlotifyColors.LightTextPrimary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(
+                            text = strings.bagStarsEarned(StarRewards.BAG_PACKED_STARS),
+                            style = type.labelLarge,
+                            color = SlotifyColors.LightTextPrimary
+                        )
+                    }
+                }
 
-                // Done Button
                 Button(
                     onClick = onDismiss,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(44.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isAllChecked) successColor else skyBlueColor
-                    ),
-                    shape = RoundedCornerShape(12.dp)
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    elevation = null,
+                    shape = RoundedCornerShape(16.dp)
                 ) {
-                    Text(
-                        text = if (isAllChecked) ds.bagDonePackingButton else ds.bagSaveAndCloseButton,
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                        color = if (isAllChecked) Color.White else MaterialTheme.colorScheme.onPrimary
-                    )
+                    Text(if (isAllChecked) strings.done else strings.close, style = type.labelLarge)
                 }
             }
         }

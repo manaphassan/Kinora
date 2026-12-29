@@ -1,6 +1,8 @@
 package my.slotify.app.feature.dashboard
 
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.selected
+import my.slotify.app.core.access.FamilyAvatar
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.toggleable
@@ -62,7 +64,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import my.slotify.app.core.di.SlotifyViewModelFactory
 import my.slotify.app.core.time.ExamDates
 import my.slotify.app.core.time.SchoolDay
-import my.slotify.app.core.time.rememberNow
+import androidx.activity.compose.BackHandler
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -99,8 +101,23 @@ fun TodayDashboardScreen(
     var infoOpen by rememberSaveable { mutableStateOf(false) }
     var routineOpen by rememberSaveable { mutableStateOf(false) }
 
-    val now by rememberNow()
-    LaunchedEffect(now.toLocalDate()) { viewModel.setToday(now.toLocalDate()) }
+    var details by rememberSaveable { mutableStateOf(false) }
+    var pendingId by rememberSaveable { mutableStateOf<String?>(null) }
+    fun selectChild(student: StudentEntity) {
+        pendingId = student.id
+        details = true
+        onSelectStudent(student)
+    }
+
+    fun showFamily() {
+        pendingId = null
+        details = false
+    }
+    BackHandler(enabled = details) { showFamily() }
+    LaunchedEffect(state.student?.id, pendingId, students) {
+        if (pendingId == state.student?.id) pendingId = null
+        else if (pendingId != null && students.none { it.id == pendingId }) showFamily()
+    }
 
     val str = strings
     val ds = str.dashboardUi
@@ -129,7 +146,7 @@ fun TodayDashboardScreen(
     fun claimBagPacked() = viewModel.markBagPacked()
 
     val sch = str.scheduleUi
-    val nowMinutes = now.hour * 60 + now.minute
+    val nowMinutes = state.nowMinutes
     val slotStates = remember(todaySlots, nowMinutes, todayDayOfWeek) {
         SlotStates.forDay(todaySlots, if (todayDayOfWeek != null) nowMinutes else null)
     }
@@ -142,6 +159,15 @@ fun TodayDashboardScreen(
                 if (appLanguage == AppLanguage.EN) Locale.ENGLISH else Locale.forLanguageTag("ms-MY")
             )
         ).replaceFirstChar { it.uppercase() }
+    }
+
+    if (!details || state.family.isEmpty()) {
+        FamilyOverview(state, todayLabel, ::selectChild)
+        return
+    }
+    if (pendingId != null && pendingId != selectedStudent?.id) {
+        LinearProgressIndicator(Modifier.fillMaxWidth())
+        return
     }
 
     val filteredTasks = when (selectedFilter) {
@@ -171,21 +197,29 @@ fun TodayDashboardScreen(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     modifier = Modifier.padding(vertical = 2.dp)
                 ) {
+                    item {
+                        OutlinedButton(
+                            onClick = ::showFamily,
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        ) { Text(ds.family) }
+                    }
                     items(students) { student ->
                         val isSelected = student.id == selectedStudent?.id
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(50))
                                 .background(if (isSelected) SlotifyColors.Brand else SlotifyColors.SurfaceCard)
-                                .clickable { onSelectStudent(student) }
+                                .semantics { selected = isSelected }
+                                .heightIn(min = 48.dp)
+                                .clickable { selectChild(student) }
                                 .padding(horizontal = 10.dp, vertical = 6.dp)
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(text = student.avatarEmoji, fontSize = 18.sp)
-                                Spacer(Modifier.width(5.dp))
+                                FamilyAvatar("child:${student.id}", Modifier.size(36.dp))
+                                Spacer(Modifier.width(8.dp))
                                 Column {
                                     Text(
-                                        text = student.nickname,
+                                        text = if (isSelected) "✓ ${student.nickname}" else student.nickname,
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                         color = if (isSelected) MaterialTheme.colorScheme.onPrimary else SlotifyColors.TextPrimary
@@ -222,9 +256,18 @@ fun TodayDashboardScreen(
                         title = currentSlot.first.subjectName,
                         chip = sch.statusNow
                     ) {
-                        HeroMetaLine(Icons.Outlined.Schedule, "${currentSlot.first.startTime} – ${currentSlot.first.endTime}")
-                        currentSlot.first.room?.takeIf { it.isNotBlank() }?.let { HeroMetaLine(Icons.Default.Place, it) }
-                        currentSlot.second.minutesLeft?.let { HeroMetaLine(Icons.Default.HourglassBottom, sch.heroTimeLeft(it)) }
+                        HeroMetaLine(
+                            Icons.Outlined.Schedule,
+                            "${currentSlot.first.startTime} – ${currentSlot.first.endTime}"
+                        )
+                        currentSlot.first.room?.takeIf { it.isNotBlank() }
+                            ?.let { HeroMetaLine(Icons.Default.Place, it) }
+                        currentSlot.second.minutesLeft?.let {
+                            HeroMetaLine(
+                                Icons.Default.HourglassBottom,
+                                sch.heroTimeLeft(it)
+                            )
+                        }
                         currentSlot.first.teacherName?.let { HeroMetaLine(Icons.Default.Person, it) }
                     }
 
@@ -285,21 +328,26 @@ fun TodayDashboardScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .neumorphic(elevation = NeumorphicElevation.LOW, cornerRadius = 16.dp)
+                            .border(1.dp, SlotifyColors.BorderSubtle, SlotifyShapes.Large)
                             .background(SlotifyColors.SurfaceCard, SlotifyShapes.Large)
-                            .padding(12.dp)
+                            .padding(16.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("👕", fontSize = 24.sp)
+                            PreparationIllustration(false, Modifier.size(48.dp))
                             Spacer(Modifier.width(10.dp))
                             Column {
                                 Text(
-                                    text = if (todayDayOfWeek == null) strings.tomorrowAttireTitle else strings.sectionAttire,
+                                    text = ds.attireFor(
+                                        AttireGuide.dayName(
+                                            todayDayOfWeek ?: nextSchoolDayOfWeek,
+                                            appLanguage
+                                        )
+                                    ),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = SlotifyColors.TextPrimary
                                 )
                                 Text(
-                                    text = AttireGuide.label(todayDayOfWeek ?: nextSchoolDayOfWeek, appLanguage),
+                                    text = AttireGuide.forSchoolDay(todayDayOfWeek ?: nextSchoolDayOfWeek, appLanguage),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = SlotifyColors.TextSecondary
                                 )
@@ -312,22 +360,14 @@ fun TodayDashboardScreen(
                 // ============================================================
                 item {
                     val isPacked = bagPacked
-                    val successColor = SlotifyColors.SuccessMint
-                    val surfaceColor = SlotifyColors.SurfaceCard
-                    val skyBlueColor = SlotifyColors.KpmSkyBlue
-                    val primaryTextColor = SlotifyColors.TextPrimary
-                    val secondaryTextColor = SlotifyColors.TextSecondary
-
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .neumorphic(elevation = NeumorphicElevation.LOW, cornerRadius = SlotifyShapes.LargeDp)
-                            .background(
-                                if (isPacked) successColor.copy(alpha = 0.1f) else surfaceColor,
-                                SlotifyShapes.Large
-                            )
+                            .clip(SlotifyShapes.Large)
+                            .border(1.dp, SlotifyColors.BorderSubtle, SlotifyShapes.Large)
+                            .background(SlotifyColors.SurfaceCard)
                             .clickable { showSchoolBagDialog = true }
-                            .padding(horizontal = 11.dp, vertical = 8.dp)
+                            .padding(16.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -335,31 +375,31 @@ fun TodayDashboardScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                                Text(text = if (isPacked) "🎒" else "📚", fontSize = 22.sp)
+                                PreparationIllustration(true, Modifier.size(48.dp))
                                 Spacer(Modifier.width(10.dp))
                                 Column {
                                     Text(
-                                        text = if (isPacked) ds.bagCardPackedTitle else ds.bagCardPendingTitle,
+                                        text = ds.bagFor(AttireGuide.dayName(nextSchoolDayOfWeek, appLanguage)),
                                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                        color = if (isPacked) successColor else primaryTextColor
+                                        color = SlotifyColors.TextPrimary
                                     )
                                     Text(
                                         text = if (isPacked) ds.bagCardPackedSubtitle else ds.bagCardPendingSubtitle,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = secondaryTextColor
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = SlotifyColors.TextSecondary
                                     )
                                 }
                             }
 
                             Surface(
                                 shape = SlotifyShapes.Small,
-                                color = if (isPacked) successColor.copy(alpha = 0.2f) else skyBlueColor.copy(alpha = 0.15f)
+                                color = if (isPacked) SlotifyColors.BrandOnDark else SlotifyColors.Apricot
                             ) {
                                 Text(
                                     text = if (isPacked) ds.bagCardPackedBadge else ds.bagCardPendingBadge,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                    color = if (isPacked) successColor else skyBlueColor
+                                    color = if (isPacked) SlotifyColors.DefaultKpmSkyBlue else SlotifyColors.LightTextPrimary
                                 )
                             }
                         }
@@ -386,7 +426,7 @@ fun TodayDashboardScreen(
                                     .background(SlotifyColors.IslamTeal.copy(alpha = 0.15f)),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("🎒", fontSize = 18.sp)
+                                PreparationIllustration(true, Modifier.size(32.dp))
                             }
                             Spacer(Modifier.width(12.dp))
                             Column {
