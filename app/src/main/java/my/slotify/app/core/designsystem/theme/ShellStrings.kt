@@ -43,7 +43,7 @@ val BmShellStrings = ShellStrings(
 
     navToday = "Hari Ini",
     navTimetable = "Jadual",
-    navLogistics = "Logistik",
+    navLogistics = "Jemput",
     navRewards = "Ganjaran",
     navFinance = "Kewangan",
 
@@ -76,7 +76,7 @@ val EnShellStrings = ShellStrings(
 
     navToday = "Today",
     navTimetable = "Timetable",
-    navLogistics = "Logistics",
+    navLogistics = "Pickup",
     navRewards = "Rewards",
     navFinance = "Finance",
 

@@ -10,29 +10,18 @@ data class LogisticsStrings(
     val groupPlaces: String,
     val placesSummary: (Int) -> String,
     val tripHeroLabel: String,
-    val routeLive: String,
+    val routeSelected: String,
     val navigateButton: String,
     val arrivalBy: (String) -> String,
 
     // Driver contact card
-    val driverActiveBadge: String,
     val callDriver: String,
 
-    // Vehicle simulation (HUD, status & notifications)
-    val simNotificationTag: String,
-    val simStatusArrived: String,
-    val simStatusApproaching: String,
-    val simStatusWithin1km: String,
-    val simStatusWithin3km: String,
-    val simStatusEnRoute: (Int) -> String,
-    val simAlert3km: String,
-    val simAlert1km: (String) -> String,
-    val simAlert300m: String,
-    val simAlertArrived: (String) -> String,
+    // Route simulation
+    val routeSimulation: String,
+    val simProgress: (Int) -> String,
     val speedKmh: (Int) -> String,
     val simRemainingEta: (Double, Int) -> String,
-    val muteVoice: String,
-    val unmuteVoice: String,
     val followCamera: String,
     val stopSimulation: String,
     val vehicleMarkerSnippet: (Int, Double, Int) -> String,
@@ -92,10 +81,9 @@ data class LogisticsStrings(
     // Route chain card
     val recalculateRoute: String,
     val startSimShort: String,
-    val stopSimShort: String,
     val routeCalculating: String,
     val routeEta: (Int, Double) -> String,
-    val routeOffline: String,
+    val noEstimate: String,
 
     // POI list
     val poiListTitle: (Int) -> String,
@@ -151,33 +139,22 @@ val BmLogisticsStrings = LogisticsStrings(
     groupPlaces = "Lokasi Tersimpan",
     placesSummary = { n -> "$n lokasi" },
     tripHeroLabel = "ANGGARAN TIBA",
-    routeLive = "Masa nyata",
+    routeSelected = "Dipilih",
     navigateButton = "Navigasi",
     arrivalBy = { t -> "Tiba $t" },
 
     // Driver contact card
-    driverActiveBadge = "Aktif",
     callDriver = "Panggil",
 
-    // Vehicle simulation (HUD, status & notifications)
-    simNotificationTag = "[Simulasi]",
-    simStatusArrived = "Tiba di Destinasi",
-    simStatusApproaching = "Menghampiri Destinasi",
-    simStatusWithin1km = "Dalam Jarak 1.0km",
-    simStatusWithin3km = "Dalam Jarak 3.0km",
-    simStatusEnRoute = { percent -> "Dalam Perjalanan ($percent%)" },
-    simAlert3km = "🚨 Radar 3,000m: Baki 3.0km ke destinasi • Bersedia!",
-    simAlert1km = { vehicle -> "🚨 Radar 1,000m: $vehicle sedang menghampiri destinasi!" },
-    simAlert300m = "🚨 Radar 300m: Ketibaan dalam 300m!",
-    simAlertArrived = { vehicle -> "✅ Selamat Tiba: $vehicle telah sampai ke destinasi!" },
+    // Route simulation
+    routeSimulation = "Simulasi laluan",
+    simProgress = { percent -> "Simulasi · $percent%" },
     speedKmh = { kmh -> "$kmh km/j" },
-    simRemainingEta = { km, min -> "Baki ${String.format(Locale.US, "%.1f", km)} km • ETA ~$min min" },
-    muteVoice = "Senyapkan Suara",
-    unmuteVoice = "Buka Suara",
+    simRemainingEta = { km, min -> "Baki ${String.format(Locale.US, "%.1f", km)} km • Anggaran $min min" },
     followCamera = "Ikut Kamera",
-    stopSimulation = "Henti Simulasi",
+    stopSimulation = "Henti simulasi",
     vehicleMarkerSnippet = { kmh, km, min ->
-        "$kmh km/j • Baki ${String.format(Locale.US, "%.1f", km)} km (~$min min)"
+        "$kmh km/j • Baki ${String.format(Locale.US, "%.1f", km)} km (Anggaran $min min)"
     },
 
     // GPS status & permission
@@ -236,11 +213,10 @@ val BmLogisticsStrings = LogisticsStrings(
 
     // Route chain card
     recalculateRoute = "Kira Semula OSRM",
-    startSimShort = "▶️ Mula Simu",
-    stopSimShort = "⏹️ Henti Simu",
+    startSimShort = "Mula simulasi",
     routeCalculating = "Mengira...",
-    routeEta = { min, km -> "ETA ~$min min (${String.format(Locale.US, "%.1f", km)} km)" },
-    routeOffline = "Luar talian • tiada ETA",
+    routeEta = { min, km -> "Anggaran $min min (${String.format(Locale.US, "%.1f", km)} km)" },
+    noEstimate = "Tiada anggaran",
 
     // POI list
     poiListTitle = { count -> "Senarai Nod Lokasi ($count POI)" },
@@ -298,33 +274,22 @@ val EnLogisticsStrings = LogisticsStrings(
     groupPlaces = "Saved Places",
     placesSummary = { n -> "$n places" },
     tripHeroLabel = "ESTIMATED ARRIVAL",
-    routeLive = "Live",
+    routeSelected = "Selected",
     navigateButton = "Navigate",
     arrivalBy = { t -> "Arrive $t" },
 
     // Driver contact card
-    driverActiveBadge = "Active",
     callDriver = "Call",
 
-    // Vehicle simulation (HUD, status & notifications)
-    simNotificationTag = "[Simulation]",
-    simStatusArrived = "Arrived at Destination",
-    simStatusApproaching = "Approaching Destination",
-    simStatusWithin1km = "Within 1.0km",
-    simStatusWithin3km = "Within 3.0km",
-    simStatusEnRoute = { percent -> "En Route ($percent%)" },
-    simAlert3km = "🚨 Radar 3,000m: 3.0km to destination • Get ready!",
-    simAlert1km = { vehicle -> "🚨 Radar 1,000m: $vehicle is approaching the destination!" },
-    simAlert300m = "🚨 Radar 300m: Arriving within 300m!",
-    simAlertArrived = { vehicle -> "✅ Arrived Safely: $vehicle has reached the destination!" },
+    // Route simulation
+    routeSimulation = "Route simulation",
+    simProgress = { percent -> "Simulation · $percent%" },
     speedKmh = { kmh -> "$kmh km/h" },
-    simRemainingEta = { km, min -> "${String.format(Locale.US, "%.1f", km)} km left • ETA ~$min min" },
-    muteVoice = "Mute voice",
-    unmuteVoice = "Unmute voice",
+    simRemainingEta = { km, min -> "${String.format(Locale.US, "%.1f", km)} km left • Est. $min min" },
     followCamera = "Follow camera",
     stopSimulation = "Stop simulation",
     vehicleMarkerSnippet = { kmh, km, min ->
-        "$kmh km/h • ${String.format(Locale.US, "%.1f", km)} km left (~$min min)"
+        "$kmh km/h • ${String.format(Locale.US, "%.1f", km)} km left (Est. $min min)"
     },
 
     // GPS status & permission
@@ -383,11 +348,10 @@ val EnLogisticsStrings = LogisticsStrings(
 
     // Route chain card
     recalculateRoute = "Recalculate OSRM route",
-    startSimShort = "▶️ Start Sim",
-    stopSimShort = "⏹️ Stop Sim",
+    startSimShort = "Start simulation",
     routeCalculating = "Calculating...",
-    routeEta = { min, km -> "ETA ~$min min (${String.format(Locale.US, "%.1f", km)} km)" },
-    routeOffline = "Offline • no ETA",
+    routeEta = { min, km -> "Est. $min min (${String.format(Locale.US, "%.1f", km)} km)" },
+    noEstimate = "No estimate",
 
     // POI list
     poiListTitle = { count -> "Location Nodes ($count ${if (count == 1) "POI" else "POIs"})" },

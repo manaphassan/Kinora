@@ -89,7 +89,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.activity.compose.BackHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -118,7 +117,7 @@ import my.slotify.app.core.designsystem.theme.stringsFor
 import my.slotify.app.core.notification.SlotifyNotificationManager
 import my.slotify.app.feature.dashboard.TodayDashboardScreen
 import my.slotify.app.feature.finance.FinanceScreen
-import my.slotify.app.feature.logistics.LogisticsMapScreen
+import my.slotify.app.feature.logistics.PickupScreen
 import my.slotify.app.feature.profile.StudentProfileScreen
 import my.slotify.app.feature.rewards.RewardVaultScreen
 import my.slotify.app.feature.timetable.TimetableScreen
@@ -136,7 +135,7 @@ enum class Screen(val icon: ImageVector) {
 fun Screen.localizedTitle(): String = when (this) {
     Screen.DASHBOARD -> strings.today
     Screen.TIMETABLE -> strings.timetable
-    Screen.LOGISTICS -> strings.logisticsMap
+    Screen.LOGISTICS -> strings.shellUi.navLogistics
     Screen.REWARDS -> strings.rewards
     Screen.FINANCE -> strings.finance
     Screen.PROFILES -> strings.profile
@@ -216,27 +215,6 @@ class MainActivity : ComponentActivity() {
                 ) {
                     notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
-            }
-
-            // FINE must be requested together with COARSE on Android 12+; either grant is enough.
-            fun hasLocationPermission(): Boolean =
-                ContextCompat.checkSelfPermission(
-                    this@MainActivity,
-                    Manifest.permission.ACCESS_FINE_LOCATION
-                ) == PackageManager.PERMISSION_GRANTED ||
-                        ContextCompat.checkSelfPermission(
-                            this@MainActivity,
-                            Manifest.permission.ACCESS_COARSE_LOCATION
-                        ) == PackageManager.PERMISSION_GRANTED
-
-            var locationGranted by remember { mutableStateOf(hasLocationPermission()) }
-            val locationPermissionLauncher = rememberLauncherForActivityResult(
-                ActivityResultContracts.RequestMultiplePermissions()
-            ) { result -> locationGranted = result.values.any { it } || hasLocationPermission() }
-            // Permission may be granted/revoked from system Settings while we are paused.
-            LifecycleResumeEffect(Unit) {
-                locationGranted = hasLocationPermission()
-                onPauseOrDispose { }
             }
 
             CompositionLocalProvider(LocalAppLanguage provides ui.language) {
@@ -343,18 +321,7 @@ class MainActivity : ComponentActivity() {
                                 }
                                 composable(Screen.TIMETABLE.name) { TimetableScreen() }
                                 composable(Screen.LOGISTICS.name) {
-                                    // Request location on first visit to the Logistics tab
-                                    LaunchedEffect(Unit) {
-                                        if (!locationGranted) {
-                                            locationPermissionLauncher.launch(
-                                                arrayOf(
-                                                    Manifest.permission.ACCESS_FINE_LOCATION,
-                                                    Manifest.permission.ACCESS_COARSE_LOCATION
-                                                )
-                                            )
-                                        }
-                                    }
-                                    LogisticsMapScreen(locationGranted = locationGranted)
+                                    PickupScreen()
                                 }
                                 composable(Screen.REWARDS.name) { RewardVaultScreen() }
                                 composable(Screen.FINANCE.name) { FinanceScreen() }

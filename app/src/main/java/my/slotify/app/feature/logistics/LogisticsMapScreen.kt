@@ -27,8 +27,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -55,7 +53,6 @@ import org.osmdroid.views.overlay.compass.CompassOverlay
 import org.osmdroid.views.overlay.compass.InternalCompassOrientationProvider
 import my.slotify.app.core.routing.OsrmRoutingService
 import my.slotify.app.core.routing.OsrmRouteResponse
-import my.slotify.app.core.notification.SlotifyNotificationManager
 import my.slotify.app.core.designsystem.theme.LogisticsStrings
 import my.slotify.app.core.designsystem.theme.NeumorphicElevation
 import my.slotify.app.core.designsystem.theme.SlotifyColors
@@ -75,7 +72,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import kotlin.math.roundToInt
 import my.slotify.app.core.profile.FamilyProfileData
-import my.slotify.app.core.profile.RouteProfile
 import androidx.core.graphics.toColorInt
 import androidx.core.net.toUri
 import my.slotify.app.core.designsystem.component.slotifySection
@@ -150,7 +146,7 @@ fun launchNavigationIntent(context: Context, lat: Double, lng: Double, label: St
 }
 
 /**
- * Real-time animated vehicle state for smooth polyline tracking
+ * Animated route preview, not a GPS fix.
  */
 data class VehicleSimState(
     val point: GeoPoint,
@@ -269,19 +265,6 @@ fun DriverContactCard(
                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                             color = SlotifyColors.TextPrimary
                         )
-                        Spacer(Modifier.width(6.dp))
-                        Surface(
-                            shape = SlotifyShapes.Small,
-                            color = SlotifyColors.SuccessMint.copy(alpha = 0.15f)
-                        ) {
-                            Text(
-                                text = ls.driverActiveBadge,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = SlotifyColors.SuccessMint,
-                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
-                            )
-                        }
                     }
                     Text(
                         text = contact.role,
@@ -336,28 +319,17 @@ fun LogisticsMapScreen(
     val logisticsState by viewModel.uiState.collectAsStateWithLifecycle()
     val selectedRoute = logisticsState.selectedRoute
     var selectedPoiCategory by remember { mutableStateOf(PoiCategory.ALL) }
-    var simulationStep by remember { mutableIntStateOf(0) }
-    var isSimulating by remember { mutableStateOf(false) }
-
-    // Live Vehicle Smooth Polyline Simulation States
-    var simulatedVehicleState by remember { mutableStateOf<VehicleSimState?>(null) }
     var vehicleFollowCamera by remember { mutableStateOf(true) }
     var mapViewRef by remember { mutableStateOf<MapView?>(null) }
 
-    // Voice Announcement & Audio Chime Helper
-    val voiceHelper = remember(context) { VoiceAnnouncementHelper(context) }
-    var isVoiceMuted by remember { mutableStateOf(false) }
-
-    DisposableEffect(Unit) {
-        onDispose {
-            voiceHelper.shutdown()
-        }
-    }
-
     // POIs and OSRM routing live in LogisticsViewModel (persisted, survive rotation).
     val pois = logisticsState.pois
-    val osrmRoute = logisticsState.route
-    val isOsrmLoading = logisticsState.isRouteLoading
+    val waypoints = remember(selectedRoute, pois) { resolveRouteWaypoints(selectedRoute, pois) }
+    val hasRoute = waypoints.size >= 2
+    val isOsrmLoading = hasRoute && logisticsState.isRouteLoading
+    val osrmRoute = logisticsState.route?.takeIf { hasRoute && !isOsrmLoading }
+    var isSimulating by remember(selectedRoute, waypoints, osrmRoute, isOsrmLoading) { mutableStateOf(false) }
+    var simulatedVehicleState by remember(isSimulating) { mutableStateOf<VehicleSimState?>(null) }
 
     // Dialog & Management states
     var editingPoi by remember { mutableStateOf<PoiItem?>(null) }
@@ -371,21 +343,16 @@ fun LogisticsMapScreen(
             ?: GeoPoint(FamilyProfileData.mapCenter.lat, FamilyProfileData.mapCenter.lng)
     }
 
-    // Realtime Smooth Vehicle Simulation Coroutine
-    LaunchedEffect(isSimulating, selectedRoute, osrmRoute) {
-        if (!isSimulating) {
-            simulatedVehicleState = null
-            return@LaunchedEffect
-        }
+    LaunchedEffect(isSimulating) {
+        if (!isSimulating || !hasRoute || isOsrmLoading) return@LaunchedEffect
 
         val routeProfile = FamilyProfileData.routes[selectedRoute]
         val vehicleEmoji = routeProfile?.vehicleEmoji ?: "🚐"
-        val vanName = routeProfile?.vehicleLabel ?: "Kenderaan"
 
-        val rawPoints = if (osrmRoute != null && osrmRoute!!.geometryPoints.isNotEmpty()) {
-            osrmRoute!!.geometryPoints.map { GeoPoint(it.first, it.second) }
+        val rawPoints = if (osrmRoute != null && osrmRoute.geometryPoints.size >= 2) {
+            osrmRoute.geometryPoints.map { GeoPoint(it.first, it.second) }
         } else {
-            resolveRouteWaypoints(selectedRoute, pois).map { GeoPoint(it.lat, it.lng) }
+            waypoints.map { GeoPoint(it.lat, it.lng) }
         }
 
         val animPoints = interpolateRoutePoints(rawPoints, targetCount = 36)
@@ -394,21 +361,13 @@ fun LogisticsMapScreen(
             return@LaunchedEffect
         }
 
-        // Remaining distance along the route (not straight-line to home), so a loop route that
-        // starts at home does not fire every proximity alert immediately.
+        // Measure along the route, including loops that start and end at home.
         val remainingKm = DoubleArray(animPoints.size)
         for (i in animPoints.lastIndex - 1 downTo 0) {
             val a = animPoints[i]
             val b = animPoints[i + 1]
             remainingKm[i] = remainingKm[i + 1] + calculateDistanceKm(a.latitude, a.longitude, b.latitude, b.longitude)
         }
-        val startKm = remainingKm.firstOrNull() ?: 0.0
-        // Alerts only fire for thresholds the route actually crosses.
-        var alerted3km = startKm <= 3.0
-        var alerted1km = startKm <= 1.0
-        var alerted300m = startKm <= 0.35
-        var alertedArrived = false
-        val simTag = ls.simNotificationTag
 
         for (idx in animPoints.indices) {
             if (!isSimulating) break
@@ -418,77 +377,12 @@ fun LogisticsMapScreen(
             val etaMin = maxOf(1, ((distToHomeKm / speed) * 60).roundToInt())
             val progressPercent = ((idx.toDouble() / (animPoints.size - 1).coerceAtLeast(1)) * 100).toInt()
 
-            val status = when {
-                idx == animPoints.lastIndex -> ls.simStatusArrived
-                distToHomeKm <= 0.35 -> ls.simStatusApproaching
-                distToHomeKm <= 1.0 -> ls.simStatusWithin1km
-                distToHomeKm <= 3.0 -> ls.simStatusWithin3km
-                else -> ls.simStatusEnRoute(progressPercent)
-            }
-
-            // Proximity alerts with haptic, Malay voice TTS, & a notification clearly marked as simulation
-            if (distToHomeKm <= 3.0 && !alerted3km) {
-                alerted3km = true
-                simulationStep = 1
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                SlotifyNotificationManager.showTransitAlert(
-                    context = context,
-                    s = sys,
-                    childName = "$simTag $vanName",
-                    transitMsg = ls.simAlert3km
-                )
-                if (!isVoiceMuted) {
-                    voiceHelper.speak("Simulasi: $vanName kini berada tiga kilometer dari destinasi.")
-                }
-            }
-            if (distToHomeKm <= 1.0 && !alerted1km) {
-                alerted1km = true
-                simulationStep = 2
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                SlotifyNotificationManager.showTransitAlert(
-                    context = context,
-                    s = sys,
-                    childName = "$simTag $vanName",
-                    transitMsg = ls.simAlert1km(vanName)
-                )
-                if (!isVoiceMuted) {
-                    voiceHelper.speak("Simulasi: $vanName kini berada satu kilometer dari destinasi.")
-                }
-            }
-            if (distToHomeKm <= 0.35 && !alerted300m) {
-                alerted300m = true
-                simulationStep = 3
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                SlotifyNotificationManager.showTransitAlert(
-                    context = context,
-                    s = sys,
-                    childName = "$simTag $vanName",
-                    transitMsg = ls.simAlert300m
-                )
-                if (!isVoiceMuted) {
-                    voiceHelper.speak("Simulasi: $vanName menghampiri destinasi. Baki tiga ratus meter.")
-                }
-            }
-            if (idx == animPoints.lastIndex && !alertedArrived) {
-                alertedArrived = true
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                SlotifyNotificationManager.showTransitAlert(
-                    context = context,
-                    s = sys,
-                    childName = "$simTag $vanName",
-                    transitMsg = ls.simAlertArrived(vanName)
-                )
-                if (!isVoiceMuted) {
-                    voiceHelper.speak("Simulasi: $vanName telah selamat tiba di destinasi.")
-                }
-            }
-
             simulatedVehicleState = VehicleSimState(
                 point = pt,
                 speedKmh = speed,
                 distanceRemainingKm = distToHomeKm,
                 etaMinutes = etaMin,
-                statusText = status,
+                statusText = ls.simProgress(progressPercent),
                 vehicleEmoji = vehicleEmoji
             )
 
@@ -504,8 +398,6 @@ fun LogisticsMapScreen(
 
         delay(3000L)
         isSimulating = false
-        simulatedVehicleState = null
-        simulationStep = 0
     }
 
     // RF Range Pulse States (3.0 km)
@@ -733,7 +625,8 @@ fun LogisticsMapScreen(
     ) {
         SlotifyScreenTitle(
             title = greeting,
-            subtitle = FamilyProfileData.routes[selectedRoute]?.tabTitle ?: strings.logisticsMap
+            subtitle = if (isSimulating) ls.routeSimulation else FamilyProfileData.routes[selectedRoute]?.tabTitle
+                ?: strings.logisticsMap
         )
         Spacer(Modifier.height(8.dp))
         Box(
@@ -1400,8 +1293,7 @@ fun LogisticsMapScreen(
                                         Text(
                                             text = sim.statusText,
                                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                            color = SlotifyColors.TextPrimary,
-                                            maxLines = 1
+                                            color = SlotifyColors.TextPrimary
                                         )
                                         Spacer(Modifier.width(6.dp))
                                         Surface(
@@ -1430,24 +1322,9 @@ fun LogisticsMapScreen(
                                 IconButton(
                                     onClick = {
                                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        isVoiceMuted = !isVoiceMuted
-                                        if (isVoiceMuted) voiceHelper.stop()
-                                    },
-                                    modifier = Modifier.size(30.dp)
-                                ) {
-                                    Icon(
-                                        if (isVoiceMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
-                                        contentDescription = if (isVoiceMuted) ls.unmuteVoice else ls.muteVoice,
-                                        tint = if (isVoiceMuted) SlotifyColors.TextSecondary else SlotifyColors.SuccessMint,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                                IconButton(
-                                    onClick = {
-                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                         vehicleFollowCamera = !vehicleFollowCamera
                                     },
-                                    modifier = Modifier.size(30.dp)
+                                    modifier = Modifier.size(48.dp)
                                 ) {
                                     Icon(
                                         if (vehicleFollowCamera) Icons.Default.Videocam else Icons.Default.VideocamOff,
@@ -1459,12 +1336,9 @@ fun LogisticsMapScreen(
                                 IconButton(
                                     onClick = {
                                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        voiceHelper.stop()
                                         isSimulating = false
-                                        simulatedVehicleState = null
-                                        simulationStep = 0
                                     },
-                                    modifier = Modifier.size(30.dp)
+                                    modifier = Modifier.size(48.dp)
                                 ) {
                                     Icon(
                                         Icons.Default.StopCircle,
@@ -1735,9 +1609,9 @@ fun LogisticsMapScreen(
             }
 
             // Trip hero: estimated arrival for the selected route
-            item {
+            if (hasRoute) item {
                 val route = FamilyProfileData.routes[selectedRoute]
-                val destination = resolveRouteWaypoints(selectedRoute, pois).lastOrNull()
+                val destination = waypoints.lastOrNull()
                 val arrival = osrmRoute?.let {
                     java.time.LocalTime.now().plusMinutes(it.totalDurationMinutes.toLong())
                         .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
@@ -1747,26 +1621,38 @@ fun LogisticsMapScreen(
                     title = when {
                         isOsrmLoading -> ls.routeCalculating
                         arrival != null -> arrival
-                        else -> ls.routeOffline
-                    },
-                    chip = if (osrmRoute != null) ls.routeLive else if (!isOsrmLoading) sch.statusOffline else null,
-                    chipStatus = if (osrmRoute != null) SlotStatus.ON_TIME else SlotStatus.OFFLINE
+                        else -> ls.noEstimate
+                    }
                 ) {
                     osrmRoute?.let {
-                        HeroMetaLine(Icons.Outlined.Schedule, ls.routeEta(it.totalDurationMinutes.toInt(), it.totalDistanceKm))
+                        HeroMetaLine(
+                            Icons.Outlined.Schedule,
+                            ls.routeEta(it.totalDurationMinutes.toInt(), it.totalDistanceKm)
+                        )
                     }
-                    route?.let { HeroMetaLine(Icons.Default.DirectionsBus, "${it.vehicleEmoji} ${it.vehicleLabel} • ${it.passengerLabel}") }
+                    route?.let {
+                        HeroMetaLine(
+                            Icons.Default.DirectionsBus,
+                            "${it.vehicleEmoji} ${it.vehicleLabel} • ${it.passengerLabel}"
+                        )
+                    }
                     destination?.let { HeroMetaLine(Icons.Default.Place, it.name) }
                     Spacer(Modifier.height(6.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Button(
                             onClick = {
                                 destination?.let { launchNavigationIntent(context, it.lat, it.lng, it.name) }
                             },
                             enabled = destination != null,
-                            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = SlotifyColors.HeroContainer),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color.White,
+                                contentColor = SlotifyColors.HeroContainer
+                            ),
                             shape = SlotifyShapes.Medium,
-                            modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                         ) {
                             Icon(Icons.Default.Navigation, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
@@ -1776,48 +1662,53 @@ fun LogisticsMapScreen(
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                 isSimulating = !isSimulating
-                                if (!isSimulating) {
-                                    voiceHelper.stop()
-                                    simulatedVehicleState = null
-                                    simulationStep = 0
-                                }
                             },
+                            enabled = hasRoute && !isOsrmLoading,
                             border = BorderStroke(1.dp, Color.White.copy(alpha = 0.6f)),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
                             shape = SlotifyShapes.Medium,
-                            modifier = Modifier.heightIn(min = 44.dp)
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                         ) {
-                            Text(if (isSimulating) ls.stopSimShort else ls.startSimShort, style = MaterialTheme.typography.labelLarge)
+                            Text(
+                                if (isSimulating) ls.stopSimulation else ls.startSimShort,
+                                style = MaterialTheme.typography.labelLarge
+                            )
                         }
-                        IconButton(onClick = { viewModel.refreshRoute() }, modifier = Modifier.size(44.dp)) {
+                        IconButton(onClick = { viewModel.refreshRoute() }, modifier = Modifier.size(48.dp)) {
                             Icon(Icons.Default.Refresh, contentDescription = ls.recalculateRoute, tint = Color.White)
                         }
                     }
                 }
             }
 
-            slotifySection(
+            if (FamilyProfileData.routes.isNotEmpty()) slotifySection(
                 key = "routes",
                 title = ls.groupRoutes,
                 expanded = routesOpen,
                 onToggle = { routesOpen = !routesOpen }
             ) {
                 // Route options (labels from FamilyProfile)
-                items(RouteSelection.entries.filter { FamilyProfileData.routes[it] != null }, key = { "route-" + it.name }) { option ->
-                    val profile = FamilyProfileData.routes.getValue(option)
+                items(
+                    RouteSelection.entries.filter { FamilyProfileData.routes[it] != null },
+                    key = { "route-" + it.name }) { option ->
+                    val profile = FamilyProfileData.routes[option] ?: return@items
                     val selected = option == selectedRoute
                     ScheduleCard(
                         title = profile.tabTitle,
                         time = when {
                             selected && isOsrmLoading -> ls.routeCalculating
-                            selected && osrmRoute != null -> ls.routeEta(osrmRoute!!.totalDurationMinutes.toInt(), osrmRoute!!.totalDistanceKm)
-                            selected -> ls.routeOffline
+                            selected && osrmRoute != null -> ls.routeEta(
+                                osrmRoute.totalDurationMinutes.toInt(),
+                                osrmRoute.totalDistanceKm
+                            )
+
+                            selected -> ls.noEstimate
                             else -> profile.passengerLabel
                         },
-                        status = if (selected) SlotStatus.NOW else SlotStatus.UPCOMING,
+                        status = if (selected) SlotStatus.COMPLETED else SlotStatus.UPCOMING,
                         subtitle = "${profile.vehicleEmoji} ${profile.vehicleLabel}",
                         subtitleIcon = Icons.Default.DirectionsBus,
-                        chip = if (selected) sch.statusNow else null,
+                        chip = if (selected) ls.routeSelected else null,
                         accent = when (option) {
                             RouteSelection.PARENT_PICKUP -> SlotifyColors.ParentGreen
                             RouteSelection.VAN_PRIMARY -> SlotifyColors.VanPrimaryBlue
@@ -1843,7 +1734,7 @@ fun LogisticsMapScreen(
                 }
             }
 
-            slotifySection(
+            if (hasRoute) slotifySection(
                 key = "directions",
                 title = ls.groupDirections,
                 expanded = directionsOpen,
@@ -1855,9 +1746,10 @@ fun LogisticsMapScreen(
                     val steps = FamilyProfileData.routes[selectedRoute]?.steps.orEmpty().mapIndexed { i, step ->
                         val leg = routeLegs.getOrNull(i)
                         val detail = if (leg != null) {
-                            "${formatKm(leg.distanceMeters / 1000.0)} • ${
-                                (leg.durationSeconds / 60.0).roundToInt().coerceAtLeast(1)
-                            } min"
+                            ls.routeEta(
+                                (leg.durationSeconds / 60.0).roundToInt().coerceAtLeast(1),
+                                leg.distanceMeters / 1000.0
+                            )
                         } else "—"
                         Triple("${i + 1}. ${step.title}", detail, step.note)
                     }
@@ -1870,18 +1762,14 @@ fun LogisticsMapScreen(
                         )
 
                         steps.forEachIndexed { index, (stepTitle, stepEta, stepDesc) ->
-                            val isCurrentSim = isSimulating && simulationStep == (index + 1)
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .neumorphic(
-                                        elevation = if (isCurrentSim) NeumorphicElevation.HIGH else NeumorphicElevation.LOW,
+                                        elevation = NeumorphicElevation.LOW,
                                         cornerRadius = 14.dp
                                     )
-                                    .background(
-                                        if (isCurrentSim) SlotifyColors.ActionAmber.copy(alpha = 0.12f) else SlotifyColors.SurfaceCard,
-                                        SlotifyShapes.Medium
-                                    )
+                                    .background(SlotifyColors.SurfaceCard, SlotifyShapes.Medium)
                                     .padding(12.dp)
                             ) {
                                 Row(
@@ -1889,12 +1777,15 @@ fun LogisticsMapScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.weight(1f)
+                                    ) {
                                         Box(
                                             modifier = Modifier
                                                 .size(28.dp)
                                                 .background(
-                                                    if (isCurrentSim) SlotifyColors.ActionAmber else SlotifyColors.KpmSkyBlue.copy(
+                                                    SlotifyColors.KpmSkyBlue.copy(
                                                         alpha = 0.15f
                                                     ),
                                                     CircleShape
@@ -1904,7 +1795,7 @@ fun LogisticsMapScreen(
                                             Text(
                                                 text = "${index + 1}",
                                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                                color = if (isCurrentSim) Color.White else SlotifyColors.KpmSkyBlue
+                                                color = SlotifyColors.KpmSkyBlue
                                             )
                                         }
                                         Spacer(Modifier.width(10.dp))
@@ -1923,9 +1814,9 @@ fun LogisticsMapScreen(
                                     }
                                     Text(
                                         text = stepEta,
-                                        modifier = Modifier.padding(end = 64.dp), 
+                                        modifier = Modifier.weight(0.8f).padding(start = 8.dp),
                                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                        color = if (isCurrentSim) SlotifyColors.ActionAmber else SlotifyColors.SuccessMint
+                                        color = SlotifyColors.SuccessMint
                                     )
                                 }
                             }
@@ -2388,7 +2279,7 @@ private fun addVehicleMarker(
     val vehicleMarker = Marker(mapView).apply {
         id = VEHICLE_MARKER_ID
         position = simulatedVehicle.point
-        title = FamilyProfileData.routes[selectedRoute]?.let { "${it.vehicleEmoji} ${it.vehicleLabel}" } ?: "🚐"
+        title = ls.routeSimulation + FamilyProfileData.routes[selectedRoute]?.let { " · " + it.vehicleLabel }.orEmpty()
         snippet = ls.vehicleMarkerSnippet(
             simulatedVehicle.speedKmh,
             simulatedVehicle.distanceRemainingKm,
@@ -2836,7 +2727,7 @@ private fun PoiEditDialog(
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = SlotifyColors.KpmSkyBlue)
             ) {
-                Text(if (isEdit) strings.saveButton else ls.addPoiButton, color = Color.White)
+                Text(if (isEdit) strings.saveButton else ls.addPoiButton)
             }
         },
         dismissButton = {
