@@ -52,7 +52,7 @@ class OsrmRoutingService(
 
     companion object {
         const val DEFAULT_BASE_URL = "https://router.project-osrm.org"
-        const val USER_AGENT = "SlotifyApp/1.1 (Android; +https://github.com/manaphassan/Slotify)"
+        const val USER_AGENT = "KinoraApp/1.1 (Android; +https://github.com/manaphassan/Kinora)"
 
         private val sharedClient: OkHttpClient by lazy {
             OkHttpClient.Builder()

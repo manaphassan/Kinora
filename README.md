@@ -14,7 +14,7 @@
 [![Database: Room](https://img.shields.io/badge/Storage-Room%20DB%20(Local--First)-F43F5E.svg)](https://developer.android.com/training/data-storage/room)
 [![Map: OpenStreetMap](https://img.shields.io/badge/Maps-OpenStreetMap%20(OSRM)-7EBC6F.svg?logo=openstreetmap&logoColor=white)](https://www.openstreetmap.org/)
 [![Design: Status cards](https://img.shields.io/badge/Design-Hero%20%2B%20Status%20Cards-174C43.svg)]()
-[![Version](https://img.shields.io/badge/Version-v1.1.0-blue.svg)]() [![Android CI](https://github.com/manaphassan/Slotify/actions/workflows/android.yml/badge.svg)](https://github.com/manaphassan/Slotify/actions/workflows/android.yml)
+[![Version](https://img.shields.io/badge/Version-v1.1.0-blue.svg)]() [![Android CI](https://github.com/manaphassan/Kinora/actions/workflows/android.yml/badge.svg)](https://github.com/manaphassan/Kinora/actions/workflows/android.yml)
 
 </div>
 
@@ -32,7 +32,7 @@
 
 [Cerita Kinora / Our story](BRAND_STORY.md) · [Panduan jenama / Brand guidelines](BRAND_DESIGN_SYSTEM.md)
 
-> **Nota peralihan:** Kinora ialah nama baharu Slotify. Nama aplikasi, ikon pelancar dan tema Android kini menggunakan identiti Kinora. URL repositori, ID aplikasi `my.slotify.app` dan arahan binaan kekal sama. Lihat [rujukan teknikal](MASTER_DOCUMENTATION.md#-3-design-system) untuk tema semasa.
+> **Nota peralihan:** Kinora ialah nama baharu Slotify. Nama aplikasi, ikon pelancar dan tema Android kini menggunakan identiti Kinora. Repositori kini di [manaphassan/Kinora](https://github.com/manaphassan/Kinora). ID aplikasi `my.slotify.app` dan arahan binaan kekal sama. Lihat [rujukan teknikal](MASTER_DOCUMENTATION.md#-3-design-system) untuk tema semasa.
 
 ---
 
@@ -109,7 +109,7 @@ graph TD
 ## 📂 Struktur Direktori Repositori
 
 ```
-slotify/
+Kinora/
 ├── app/                               # Modul Utama Android
 │   ├── src/main/java/my/slotify/app/
 │   │   ├── SlotifyApplication.kt      # Inisialisasi Pangkalan Data & Seeder
@@ -158,7 +158,7 @@ Folder [`/drop`](drop/) disediakan khas untuk anda mencampakkan sebarang bahan m
 ### Langkah-langkah:
 1. Klon repositori ini:
    ```bash
-   git clone https://github.com/manaphassan/Slotify.git
+   git clone https://github.com/manaphassan/Kinora.git
    ```
 2. Buka folder projek dalam **Android Studio**.
 3. Biarkan Android Studio selesai menyelaraskan Gradle (*Sync Project with Gradle Files*).
