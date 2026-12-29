@@ -14,7 +14,7 @@
 [![Database: Room](https://img.shields.io/badge/Storage-Room%20DB%20(Local--First)-F43F5E.svg)](https://developer.android.com/training/data-storage/room)
 [![Map: OpenStreetMap](https://img.shields.io/badge/Maps-OpenStreetMap%20(OSRM)-7EBC6F.svg?logo=openstreetmap&logoColor=white)](https://www.openstreetmap.org/)
 [![Design: Status cards](https://img.shields.io/badge/Design-Hero%20%2B%20Status%20Cards-174C43.svg)]()
-[![Version](https://img.shields.io/badge/Version-v1.1.0-blue.svg)]() [![Android CI](https://github.com/manaphassan/Kinora/actions/workflows/android.yml/badge.svg)](https://github.com/manaphassan/Kinora/actions/workflows/android.yml)
+[![Version](https://img.shields.io/badge/Version-v1.2.0%20%28unreleased%29-174C43.svg)](RELEASE_NOTES.md) [![Android CI](https://github.com/manaphassan/Kinora/actions/workflows/android.yml/badge.svg)](https://github.com/manaphassan/Kinora/actions/workflows/android.yml)
 
 </div>
 

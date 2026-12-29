@@ -1,6 +1,25 @@
 # Kinora — Nota keluaran / Release notes
 
-## Belum diterbitkan — Kinora untuk Android
+## v1.2.0 — Family Edition (belum diterbitkan / unreleased)
+
+**Build 3 · Android 8.0+ · `my.slotify.app`**
+
+### Bahasa Melayu
+
+- **Profil keluarga:** Tetapkan PIN ibu bapa pada peranti. Jika PIN ganjaran sudah ditetapkan, masukkan PIN itu dahulu. Tambah anak melalui **Profil** dan tetapkan PIN masing-masing melalui **Urus PIN keluarga**.
+- **Mod anak:** Anak boleh menyemak jadual, tugasan dan persediaan beg sendiri. Aplikasi dikunci apabila ditinggalkan. Widget dan peringatan tidak lagi memaparkan butiran peribadi anak.
+- **Hari Ini dan Jadual:** Lihat waktu sekolah semua anak, semak sesi bertindih dan sediakan buku untuk hari persekolahan seterusnya.
+- **Jemput:** Pilih penjemput, sahkan jemputan atau batalkan pengesahan pada peranti yang sama. Peta adalah pilihan. Rekod tidak dihantar kepada penjemput.
+
+### English
+
+- **Family profiles:** Set a parent PIN on the device. If you already have a rewards PIN, enter it first. Add children in **Profile** and set their individual PINs under **Manage family PINs**. There is no email PIN recovery.
+- **Child mode:** Children can check their own timetable, homework and schoolbag. Kinora locks when you leave the app. Widgets and reminders hide personal school details.
+- **Today and Timetable:** See school times across siblings, spot overlapping sessions and pack for the next school day.
+- **Pickup:** Assign a collector, confirm pickup or undo confirmation without opening a map. Records stay on this device; Kinora does not message the collector.
+- **Brand:** Slotify is now Kinora. The release application ID stays the same. For an in-place update, use a build signed with the original key; do not uninstall the app first.
+
+### Identiti Kinora
 
 Nama dan simbol Kinora kini dipaparkan pada pelancar dan skrin log masuk. Tema cerah dan gelap menggunakan warna baharu, manakala tema Nord kekal tersedia. Widget serta notifikasi Bahasa Melayu dan Inggeris turut dikemas kini. ID aplikasi dan storan tempatan tidak berubah.
 
